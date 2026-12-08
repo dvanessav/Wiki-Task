@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Insights — Wiki Tasks & Gestão</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #F7F6F2;
+            --surface: #FFFFFF;
+            --border: #E6E4DD;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --primary: #F5B800;
+            --primary-soft: #FFF8E1;
+            --ink: #1A1A1A;
+            --muted: #666660;
+            --green: #1E8E3E;
+            --green-bg: #E6F4EA;
+            --red: #D93025;
+            --red-bg: #FCE8E6;
+            --amber: #B06000;
+            --amber-bg: #FEF7E0;
+            --blue: #1967D2;
+            --blue-bg: #E8F0FE;
+        }
+
+        * {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .pill {
+            border-radius: 999px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .18s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--primary-soft);
+            color: var(--ink);
+        }
+
+        .nav-item.active {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .filter-pill {
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            background: #fff;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all .18s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: #d8d5cc;
+        }
+
+        .filter-pill.active {
+            background: var(--ink);
+            color: #fff;
+            border-color: var(--ink);
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .18s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-soft);
+            color: var(--ink);
+            box-shadow: inset 0 0 0 1px #F0E3A8;
+        }
+
+        .step-card {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: all .18s ease;
+            user-select: none;
+        }
+
+        .step-card:hover {
+            border-color: #d8d5cc;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            background: #F1EFE8;
+            color: var(--muted);
+            transition: all .2s ease;
+        }
+
+        .step-card.done {
+            background: var(--primary-soft);
+            border-color: #F0E3A8;
+        }
+
+        .step-card.done .step-num {
+            background: var(--primary);
+            color: var(--ink);
+        }
+
+        .step-card.done .step-title {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+
+        .progress-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #EFEDE5;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--primary);
+            transition: width .4s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: #EFEDE5;
+            border-radius: 999px;
+            padding: 4px;
+        }
+
+        .view-toggle button {
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s ease;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-toggle button.active {
+            background: #fff;
+            color: var(--ink);
+            box-shadow: var(--shadow);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 26, 26, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 32px 16px;
+            animation: fadeIn .2s ease;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 900px;
+            animation: slideUp .28s cubic-bezier(.34, 1.2, .64, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0 }
+            to { opacity: 1 }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px) }
+            to { opacity: 1; transform: translateY(0) }
+        }
+
+        .field-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .field-input,
+        .field-select,
+        .field-textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 14px;
+            background: #fff;
+            color: var(--ink);
+            outline: none;
+            transition: border .18s ease, box-shadow .18s ease;
+            font-family: inherit;
+        }
+
+        .field-input:focus,
+        .field-select:focus,
+        .field-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.18);
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 20px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform .15s ease, opacity .15s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .btn-amber {
+            background: var(--primary);
+            color: var(--ink);
+            border: none;
+            border-radius: 12px;
+            padding: 11px 20px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform .15s ease, opacity .15s ease;
+        }
+
+        .btn-amber:hover {
+            opacity: .92;
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: #fff;
+            color: var(--ink);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all .15s ease;
+        }
+
+        .btn-ghost:hover {
+            border-color: #d8d5cc;
+            background: #faf9f5;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+
+        .btn-icon:hover {
+            border-color: #d8d5cc;
+            box-shadow: var(--shadow);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--ink);
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 120;
+            opacity: 0;
+            transition: all .3s cubic-bezier(.34, 1.3, .64, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .task-card {
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease;
+            animation: slideUp .3s ease backwards;
+        }
+
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .metric-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #F7F6F2;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #DDD9CE;
+            border-radius: 999px;
+        }
+
+        .bubble {
+            max-width: 85%;
+            padding: 12px 15px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 155%;
+            font-weight: 500;
+        }
+
+        .bubble.q {
+            background: var(--primary-soft);
+            border: 1px solid #F0E3A8;
+            border-top-left-radius: 4px;
+        }
+
+        .bubble.reply {
+            background: #F7F6F2;
+            border: 1px solid var(--border);
+            border-top-right-radius: 4px;
+            margin-left: auto;
+        }
+
+        .bubble.mgmt-reply {
+            background: #E8F0FE;
+            border: 1px solid #C2D7FA;
+            border-top-right-radius: 4px;
+            margin-left: auto;
+        }
+
+        .bubble-author {
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            opacity: .8;
+            text-transform: uppercase;
+            letter-spacing: .02em;
+        }
+
+        .attachment-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #fff;
+            border: 1px solid var(--border);
+            color: var(--ink);
+            text-decoration: none;
+            transition: all .15s ease;
+        }
+
+        .attachment-chip:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .cursor-glow {
+            position: fixed;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 60;
+            background: radial-gradient(circle, rgba(245, 184, 0, 0.16) 0%, rgba(245, 184, 0, 0.06) 40%, transparent 68%);
+            transform: translate(-50%, -50%);
+            left: -500px;
+            top: -500px;
+            transition: opacity .3s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cursorGlow" class="cursor-glow"></div>
+
+    <div class="flex min-h-screen">
+
+        <!-- SIDEBAR -->
+        <aside class="hidden md:flex flex-col w-[265px] fixed inset-y-0 left-0 bg-white border-r p-5 z-30"
+            style="border-color:var(--border)">
+            <div class="flex items-center gap-3 px-2 py-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style="background:var(--primary)">
+                    <i data-lucide="shield-check" class="w-5 h-5" style="color:var(--ink)"></i>
+                </div>
+                <div>
+                    <div class="font-extrabold text-[15px] leading-tight">Quality Insights</div>
+                    <div class="text-[11px] font-semibold" style="color:var(--muted)">Portal Interno · Ops</div>
+                </div>
+            </div>
+
+            <nav class="mt-6 flex flex-col gap-1.5">
+                <div id="nav-tasks" class="nav-item active" onclick="switchMainSection('tasks')">
+                    <i data-lucide="history" class="w-[18px] h-[18px]"></i> Histórico de Tasks
+                </div>
+                <div id="nav-feedbacks" class="nav-item" onclick="switchMainSection('feedbacks')">
+                    <i data-lucide="trending-up" class="w-[18px] h-[18px]"></i> Progresso & Feedbacks
+                </div>
+                <div id="nav-announcements" class="nav-item" onclick="openAnnouncementsModal()">
+                    <i data-lucide="megaphone" class="w-[18px] h-[18px]"></i>
+                    <span>Comunicados</span>
+                    <span id="unreadBadgeSidebar" class="hidden ml-auto px-2 py-0.5 text-[11px] font-extrabold rounded-full" style="background:var(--red);color:#fff">0</span>
+                </div>
+            </nav>
+
+            <!-- Mini resumo mensal na sidebar -->
+            <div class="mt-6 p-4 rounded-2xl border" style="background:var(--primary-soft);border-color:#F0E3A8">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:var(--amber)">Meta do Mês</span>
+                    <i data-lucide="award" class="w-4 h-4" style="color:var(--amber)"></i>
+                </div>
+                <div id="sidebarMonthAvg" class="text-2xl font-extrabold mt-1" style="color:var(--ink)">—</div>
+                <div id="sidebarMonthLabel" class="text-[11px] font-semibold mt-0.5" style="color:#7a5300">Assertividade média</div>
+            </div>
+
+            <div class="mt-auto">
+                <div class="card p-3 flex items-center gap-3" style="border-radius:12px">
+                    <div id="userAvatar" class="w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-[13px] flex-shrink-0"
+                        style="background:var(--primary-soft);color:var(--amber)">VA</div>
+                    <div class="min-w-0">
+                        <div id="userNameLabel" class="text-[13px] font-bold truncate">Van</div>
+                        <div id="userRoleLabel" class="text-[11px] font-semibold truncate" style="color:var(--muted)">Vanessa · Sign-Up</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="flex-1 md:ml-[265px] p-5 md:p-8 max-w-[1240px] w-full mx-auto">
+
+            <!-- Topbar Global -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b" style="border-color:var(--border)">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 id="pageTitle" class="text-2xl font-extrabold tracking-tight">Wiki Tasks</h1>
+                        <span id="viewRoleTag" class="badge" style="background:#EFEDE5;color:var(--ink)">Modo Consulta</span>
+                    </div>
+                    <p id="pageSubtitle" class="text-sm font-medium mt-1" style="color:var(--muted)">Todas as diretrizes, materiais de apoio, atualizações de processo e dúvidas em um só lugar.</p>
+                </div>
+
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <!-- Botão Sino de Anúncios -->
+                    <button class="btn-icon relative" title="Comunicados de Mudança de Processo" onclick="openAnnouncementsModal()">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span id="unreadBellDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white" style="background:var(--red)"></span>
+                    </button>
+
+                    <!-- Mobile Nav Switch -->
+                    <div class="flex md:hidden gap-1">
+                        <button class="btn-ghost text-xs" onclick="switchMainSection('tasks')">Tasks</button>
+                        <button class="btn-ghost text-xs" onclick="switchMainSection('feedbacks')">Feedbacks</button>
+                    </div>
+
+                    <div class="view-toggle">
+                        <button id="btnViewAnalyst" class="active" onclick="setView('analyst')">
+                            <i data-lucide="search" class="w-4 h-4"></i> Visão Analista
+                        </button>
+                        <button id="btnViewMgmt" onclick="setView('mgmt')">
+                            <i data-lucide="pen-line" class="w-4 h-4"></i> Visão Gestão
+                        </button>
+                    </div>
+
+                    <button id="btnNewAnnouncement" class="btn-ghost hidden" onclick="openNewAnnouncementModal()">
+                        <i data-lucide="megaphone" class="w-4 h-4" style="color:var(--amber)"></i> Anunciar Mudança
+                    </button>
+
+                    <button id="btnNewTask" class="btn-primary hidden" onclick="openTaskForm()">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Nova Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== SEÇÃO 1: WIKI TASKS ==================== -->
+            <div id="section-tasks" class="mt-6">
+                <!-- Search + filters -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative flex-1 min-w-[240px]">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2"
+                            style="color:var(--muted)"></i>
+                        <input id="searchInput" type="text" placeholder="Buscar por título, categoria ou palavra-chave..."
+                            class="field-input pl-10" style="border-radius:999px" oninput="renderTasks()">
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="filterBar">
+                        <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">Todas</button>
+                        <button class="filter-pill" data-filter="Sign-Up" onclick="setFilter('Sign-Up')">Sign-Up</button>
+                        <button class="filter-pill" data-filter="Menu" onclick="setFilter('Menu')">Menu</button>
+                        <button class="filter-pill" data-filter="Financeiro" onclick="setFilter('Financeiro')">Financeiro</button>
+                        <button class="filter-pill" data-filter="done" onclick="setFilter('done')">Concluídas</button>
+                        <button class="filter-pill" data-filter="ongoing" onclick="setFilter('ongoing')">Em Andamento</button>
+                    </div>
+                </div>
+
+                <!-- Task grid -->
+                <div id="taskGrid" class="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                <div id="emptyState" class="hidden card mt-6 p-12 text-center">
+                    <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-3" style="color:var(--muted)"></i>
+                    <p class="font-bold">Nenhuma task encontrada</p>
+                    <p class="text-sm mt-1" style="color:var(--muted)">Ajuste a busca ou os filtros para ver outros registros.</p>
+                </div>
+            </div>
+
+            <!-- ==================== SEÇÃO 2: PROGRESSO & FEEDBACK SEMANAL ==================== -->
+            <div id="section-feedbacks" class="hidden mt-6 space-y-6">
+                <!-- Header + Filtro Mensal + Botão Gestão -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <label class="text-xs font-extrabold uppercase tracking-wide" style="color:var(--muted)">Filtrar Mês:</label>
+                        <select id="fbMonthFilter" class="field-select w-auto font-bold text-sm" onchange="renderWeeklyFeedbacks()">
+                            <option value="all">Todos os meses</option>
+                        </select>
+                    </div>
+                    <button id="btnAddWeeklyFb" class="btn-amber hidden" onclick="openWeeklyFbModal()">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Registrar Feedback Semanal
+                    </button>
+                </div>
+
+                <!-- Cards de Resumo Mensal / Evolução -->
+                <div id="fbSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                <!-- Gráfico Visual de Barras da Evolução Semanal -->
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-base">Evolução da Equipe por Semana</h3>
+                            <p class="text-xs font-medium" style="color:var(--muted)">Acompanhamento semanal de qualidade e assertividade publicado pela gestão</p>
+                        </div>
+                        <span class="badge" style="background:var(--primary-soft);color:var(--amber)"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> 1 registro / semana</span>
+                    </div>
+                    <div id="weeklyChartContainer" class="flex items-end gap-3 h-40 pt-6 pb-2 px-2 overflow-x-auto border-b" style="border-color:var(--border)"></div>
+                </div>
+
+                <!-- Lista Cronológica dos Feedbacks Semanais -->
+                <div>
+                    <h3 class="font-extrabold text-base mb-3">Histórico Detalhado de Feedbacks Semanais</h3>
+                    <div id="weeklyFbList" class="space-y-4"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODAL: POPUP DE ANÚNCIO DE MUDANÇA DE PROCESSO ==================== -->
+    <div id="announcementPopupModal" class="modal-overlay hidden">
+        <div class="modal-box card overflow-hidden" style="border-radius:22px;max-width:620px;border:2px solid var(--primary)">
+            <div class="p-6 flex items-center gap-3" style="background:var(--primary-soft);border-bottom:1px solid #F0E3A8">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style="background:var(--primary)">
+                    <i data-lucide="megaphone" class="w-6 h-6" style="color:var(--ink)"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="badge" style="background:var(--red);color:#fff">ATUALIZAÇÃO DE PROCESSO</span>
+                        <span id="annPopupDate" class="text-xs font-extrabold" style="color:var(--amber)"></span>
+                    </div>
+                    <h2 id="annPopupTitle" class="font-extrabold text-lg leading-tight mt-1"></h2>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="text-xs font-bold" style="color:var(--muted)">
+                    Task relacionada: <span id="annPopupTask" class="font-extrabold text-neutral-900"></span>
+                </div>
+                <p id="annPopupSummary" class="text-sm font-semibold leading-relaxed"></p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                    <div class="p-3.5 rounded-xl border" style="background:var(--red-bg);border-color:#F3C2BD">
+                        <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--red)">✕ Como era antes</div>
+                        <p id="annPopupBefore" class="text-xs font-medium leading-relaxed" style="color:#7a201a"></p>
+                    </div>
+                    <div class="p-3.5 rounded-xl border" style="background:var(--green-bg);border-color:#BFE5C8">
+                        <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--green)">✓ Como passa a ser</div>
+                        <p id="annPopupAfter" class="text-xs font-medium leading-relaxed" style="color:#1a4d28"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 border-t flex items-center justify-between gap-3 bg-neutral-50" style="border-color:var(--border)">
+                <button id="annPopupGoTaskBtn" class="btn-ghost text-xs">
+                    <i data-lucide="external-link" class="w-4 h-4"></i> Ver Task & Histórico
+                </button>
+                <button class="btn-primary" onclick="acknowledgeCurrentAnnouncement()">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Li e estou ciente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CENTRAL DE COMUNICADOS ==================== -->
+    <div id="announcementsListModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal('announcementsListModal')">
+        <div class="modal-box card" style="border-radius:20px;max-width:720px">
+            <div class="p-6 border-b flex items-center justify-between" style="border-color:var(--border)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--primary-soft)">
+                        <i data-lucide="megaphone" class="w-5 h-5" style="color:var(--amber)"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-lg">Comunicados de Mudança de Processo</h2>
+                        <p class="text-xs font-semibold" style="color:var(--muted)">Histórico geral de atualizações operacionais</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btnModalNewAnn" class="btn-amber text-xs hidden" onclick="closeModal('announcementsListModal');openNewAnnouncementModal()">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Novo Comunicado
+                    </button>
+                    <button onclick="closeModal('announcementsListModal')" class="p-2 rounded-lg hover:bg-neutral-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div id="announcementsListContent" class="p-6 space-y-4 max-h-[65vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CRIAR ANÚNCIO / MUDANÇA DE PROCESSO (GESTÃO) ==================== -->
+    <div id="newAnnouncementModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal('newAnnouncementModal')">
+        <div class="modal-box card" style="border-radius:20px;max-width:650px">
+            <div class="p-6 border-b flex items-center justify-between" style="border-color:var(--border)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--primary-soft)">
+                        <i data-lucide="git-commit" class="w-5 h-5" style="color:var(--amber)"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-lg">Anunciar Mudança de Processo</h2>
+                        <p class="text-xs font-semibold" style="color:var(--muted)">Dispara popup para a equipe e salva no histórico da task</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('newAnnouncementModal')" class="p-2 rounded-lg hover:bg-neutral-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="field-label">Task Afetada</label>
+                        <select id="annTaskId" class="field-select"></select>
+                    </div>
+                    <div>
+                        <label class="field-label">Data da Mudança</label>
+                        <input id="annDate" type="date" class="field-input">
+                    </div>
+                </div>
+                <div>
+                    <label class="field-label">Título do Comunicado</label>
+                    <input id="annTitle" class="field-input" placeholder="Ex.: Novo critério de validação de CNPJ na Receita">
+                </div>
+                <div>
+                    <label class="field-label">Resumo da Alteração (exibido no popup)</label>
+                    <textarea id="annSummary" class="field-textarea" rows="2" placeholder="Explique rapidamente por que o processo mudou..."></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="field-label" style="color:var(--red)">Como era feito anteriormente</label>
+                        <textarea id="annBefore" class="field-textarea" rows="3" placeholder="Descreva a regra antiga..."></textarea>
+                    </div>
+                    <div>
+                        <label class="field-label" style="color:var(--green)">Como deve ser feito agora</label>
+                        <textarea id="annAfter" class="field-textarea" rows="3" placeholder="Descreva o novo fluxo obrigatório..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t flex justify-end gap-3" style="border-color:var(--border)">
+                <button class="btn-ghost" onclick="closeModal('newAnnouncementModal')">Cancelar</button>
+                <button class="btn-primary" onclick="saveAnnouncement()"><i data-lucide="send" class="w-4 h-4"></i> Publicar Anúncio & Registrar Histórico</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: REGISTRAR FEEDBACK SEMANAL (GESTÃO) ==================== -->
+    <div id="weeklyFbModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal('weeklyFbModal')">
+        <div class="modal-box card" style="border-radius:20px;max-width:650px">
+            <div class="p-6 border-b flex items-center justify-between" style="border-color:var(--border)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--primary-soft)">
+                        <i data-lucide="calendar-check" class="w-5 h-5" style="color:var(--amber)"></i>
+                    </div>
+                    <div>
+                        <h2 id="wfbModalTitle" class="font-extrabold text-lg">Feedback Semanal da Gestão</h2>
+                        <p class="text-xs font-semibold" style="color:var(--muted)">Limite de 1 registro por semana · Visível para toda a equipe</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('weeklyFbModal')" class="p-2 rounded-lg hover:bg-neutral-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="field-label">Semana ISO (1 por semana)</label>
+                        <input id="wfbWeekKey" type="week" class="field-input" onchange="checkExistingWeek()">
+                    </div>
+                    <div>
+                        <label class="field-label">Rótulo da Semana</label>
+                        <input id="wfbLabel" class="field-input" placeholder="Ex.: Semana 01 (01/12 a 05/12)">
+                    </div>
+                    <div>
+                        <label class="field-label">Mês de Referência</label>
+                        <input id="wfbMonth" class="field-input" placeholder="Ex.: Dezembro 2026">
+                    </div>
+                </div>
+                <div id="wfbOverwriteAlert" class="hidden p-3 rounded-xl text-xs font-bold flex items-center gap-2" style="background:var(--amber-bg);color:var(--amber);border:1px solid #F0E3A8">
+                    <i data-lucide="info" class="w-4 h-4 flex-shrink-0"></i>
+                    <span>Já existe um feedback cadastrado para esta semana. Salvar irá atualizar o registro existente.</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="field-label">Assertividade da Equipe (%)</label>
+                        <input id="wfbScore" type="number" step="0.1" min="0" max="100" class="field-input" placeholder="Ex.: 95.4">
+                    </div>
+                    <div>
+                        <label class="field-label">Volume Analisado (opcional)</label>
+                        <input id="wfbVolume" class="field-input" placeholder="Ex.: 1.420 tasks auditadas">
+                    </div>
+                </div>
+                <div>
+                    <label class="field-label" style="color:var(--green)">Pontos Positivos da Semana</label>
+                    <textarea id="wfbPositives" class="field-textarea" rows="2" placeholder="O que a equipe mandou bem nesta semana..."></textarea>
+                </div>
+                <div>
+                    <label class="field-label" style="color:var(--red)">Pontos de Atenção / Erros Recorrentes</label>
+                    <textarea id="wfbAttention" class="field-textarea" rows="2" placeholder="Onde houve queda de qualidade ou dúvidas frequentes..."></textarea>
+                </div>
+                <div>
+                    <label class="field-label" style="color:var(--amber)">Foco / Plano de Ação para Próxima Semana</label>
+                    <textarea id="wfbAction" class="field-textarea" rows="2" placeholder="Direcionamento prático para a equipe evoluir..."></textarea>
+                </div>
+            </div>
+            <div class="p-6 border-t flex justify-end gap-3" style="border-color:var(--border)">
+                <button class="btn-ghost" onclick="closeModal('weeklyFbModal')">Cancelar</button>
+                <button class="btn-primary" onclick="saveWeeklyFeedback()"><i data-lucide="check" class="w-4 h-4"></i> Salvar Feedback Semanal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DETAIL MODAL ==================== -->
+    <div id="detailModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal('detailModal')">
+        <div class="modal-box card" style="border-radius:20px">
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <!-- ==================== NEW / EDIT TASK MODAL ==================== -->
+    <div id="newTaskModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal('newTaskModal')">
+        <div class="modal-box card" style="border-radius:20px;max-width:780px">
+            <div class="p-6 border-b flex items-center justify-between" style="border-color:var(--border)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                        style="background:var(--primary-soft)"><i data-lucide="clipboard-plus" class="w-5 h-5"
+                            style="color:var(--amber)"></i></div>
+                    <div>
+                        <h2 id="formTitle" class="font-extrabold text-lg leading-tight">Nova Task</h2>
+                        <p class="text-xs font-semibold" style="color:var(--muted)">Visão Gestão · o registro entra no histórico em tempo real</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('newTaskModal')" class="p-2 rounded-lg hover:bg-neutral-100 transition"><i
+                        data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[68vh] overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="field-label">Título da Task</label>
+                        <input id="fTitle" class="field-input" placeholder="Ex.: Launch Date">
+                    </div>
+                    <div>
+                        <label class="field-label">Categoria</label>
+                        <select id="fCategory" class="field-select">
+                            <option>Sign-Up</option>
+                            <option>Menu</option>
+                            <option>Financeiro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Status</label>
+                        <select id="fStatus" class="field-select">
+                            <option value="ongoing">Em andamento</option>
+                            <option value="done">Concluída</option>
+                            <option value="attention">Atenção</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Período</label>
+                        <input id="fPeriod" class="field-input" placeholder="Ex.: Dezembro 2026">
+                    </div>
+                    <div>
+                        <label class="field-label">SLA</label>
+                        <input id="fSla" class="field-input" placeholder="Ex.: SLA 24h">
+                    </div>
+                    <div>
+                        <label class="field-label">Assertividade da equipe (opcional)</label>
+                        <input id="fScore" class="field-input" placeholder="Ex.: 92,5%">
+                    </div>
+                    <div>
+                        <label class="field-label">Link do Material Oficial ("Ainda com dúvida? Link do material")</label>
+                        <input id="fMaterialLink" type="url" class="field-input" placeholder="https://docs.google.com/...">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="field-label">Resumo do objetivo</label>
+                        <input id="fSummary" class="field-input" placeholder="Ex.: Alterar a Data de Launch">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="field-label">Objetivo da Task (por que existe)</label>
+                        <textarea id="fObjective" class="field-textarea" rows="2"
+                            placeholder="Descreva o motivo estratégico da demanda..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="field-label">O que é esperado (entregáveis e metas)</label>
+                        <textarea id="fExpected" class="field-textarea" rows="2"
+                            placeholder="Ex.: Atualizar a data de lançamento de 100% das lojas analisadas em até 2h..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="field-label">Impacto na Empresa</label>
+                        <textarea id="fImpact" class="field-textarea" rows="2"
+                            placeholder="Ex.: Evitar que a loja seja lançada na data incorreta..."></textarea>
+                    </div>
+
+                    <!-- Anexos da Task (Imagens, Arquivos, Links extras) -->
+                    <div class="md:col-span-2 card p-4" style="border-radius:12px;background:#faf9f5">
+                        <label class="field-label flex items-center gap-2">
+                            <i data-lucide="paperclip" class="w-4 h-4" style="color:var(--amber)"></i>
+                            Materiais de Apoio da Task (Imagens, Arquivos ou Links)
+                        </label>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <label class="btn-ghost text-xs cursor-pointer">
+                                <i data-lucide="image" class="w-4 h-4" style="color:var(--amber)"></i> Anexar Imagem
+                                <input type="file" accept="image/*" class="hidden" onchange="handleAttachmentUpload(event, 'taskForm', 'image')">
+                            </label>
+                            <label class="btn-ghost text-xs cursor-pointer">
+                                <i data-lucide="file-up" class="w-4 h-4" style="color:var(--blue)"></i> Anexar Arquivo
+                                <input type="file" class="hidden" onchange="handleAttachmentUpload(event, 'taskForm', 'file')">
+                            </label>
+                            <button type="button" class="btn-ghost text-xs" onclick="promptLinkAttachment('taskForm')">
+                                <i data-lucide="link" class="w-4 h-4" style="color:var(--green)"></i> Adicionar Link
+                            </button>
+                        </div>
+                        <div id="taskFormAttachmentsPreview" class="flex flex-wrap gap-2 mt-3"></div>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="field-label">Passo a Passo Operacional</label>
+                        <div id="stepsBuilder" class="space-y-2"></div>
+                        <button class="btn-ghost mt-2 text-[13px]" onclick="addStepRow()"><i data-lucide="plus"
+                                class="w-4 h-4"></i> Adicionar passo</button>
+                    </div>
+
+                    <div class="md:col-span-2 card p-4" style="border-radius:12px">
+                        <label class="field-label flex items-center gap-2"><i data-lucide="lock-check" class="w-4 h-4"
+                                style="color:var(--amber)"></i> Como fechar a task corretamente</label>
+                        <p class="text-[12px] font-semibold mb-3" style="color:var(--muted)">Opções de encerramento</p>
+                        <div id="closingBuilder" class="space-y-2"></div>
+                        <button class="btn-ghost mt-2 text-[13px]" onclick="addClosingRow()"><i data-lucide="plus"
+                                class="w-4 h-4"></i> Adicionar opção de fechamento</button>
+                    </div>
+
+                    <div>
+                        <label class="field-label">Exemplo Correto (✓)</label>
+                        <textarea id="fCorrect" class="field-textarea" rows="3"
+                            placeholder="Padrão ouro de execução..."></textarea>
+                    </div>
+                    <div>
+                        <label class="field-label">Exemplo Incorreto / Não Faça (✕)</label>
+                        <textarea id="fWrong" class="field-textarea" rows="3"
+                            placeholder="Erro comum que gera nota zero..."></textarea>
+                    </div>
+
+                    <div class="md:col-span-2 card p-4"
+                        style="border-radius:12px;background:var(--primary-soft);border-color:#F0E3A8">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i data-lucide="message-square-quote" class="w-4 h-4" style="color:var(--amber)"></i>
+                            <span class="font-extrabold text-sm">Feedback da Gestão da Task (pós-task)</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="field-label">% de Qualidade alcançado</label>
+                                <input id="fFeedbackScore" class="field-input" placeholder="Ex.: 96,4%">
+                            </div>
+                            <div>
+                                <label class="field-label">Plano de ação</label>
+                                <input id="fFeedbackAction" class="field-input"
+                                    placeholder="Ex.: Revisão dupla em lotes acima de 30 lojas...">
+                            </div>
+                            <div>
+                                <label class="field-label">Pontos positivos</label>
+                                <textarea id="fFeedbackPositives" class="field-textarea" rows="2"
+                                    placeholder="Ex.: Ótima aderência ao SLA..."></textarea>
+                            </div>
+                            <div>
+                                <label class="field-label">Pontos de atenção</label>
+                                <textarea id="fFeedbackAttention" class="field-textarea" rows="2"
+                                    placeholder="Ex.: Atenção à conferência de CNPJs..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t flex justify-end gap-3" style="border-color:var(--border)">
+                <button class="btn-ghost" onclick="closeModal('newTaskModal')">Cancelar</button>
+                <button class="btn-primary" onclick="saveTaskForm()"><i data-lucide="check" class="w-4 h-4"></i> <span
+                        id="formSaveLabel">Salvar Task no Histórico</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DOUBT MODAL ==================== -->
+    <div id="doubtModal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal('doubtModal')">
+        <div class="modal-box card" style="border-radius:20px;max-width:580px">
+            <div class="p-6 border-b flex items-center justify-between" style="border-color:var(--border)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                        style="background:var(--primary-soft)"><i data-lucide="help-circle" class="w-5 h-5"
+                            style="color:var(--amber)"></i></div>
+                    <div>
+                        <h2 class="font-extrabold text-lg leading-tight">Abrir Dúvida</h2>
+                        <p id="doubtTaskName" class="text-xs font-semibold" style="color:var(--muted)"></p>
+                    </div>
+                </div>
+                <button onclick="closeModal('doubtModal')" class="p-2 rounded-lg hover:bg-neutral-100 transition"><i
+                        data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="field-label">Sua dúvida sobre esta task</label>
+                    <textarea id="doubtText" class="field-textarea" rows="4"
+                        placeholder="Descreva o cenário ou print do erro encontrado..."></textarea>
+                </div>
+
+                <!-- Barra de Anexos da Dúvida -->
+                <div class="p-3.5 rounded-xl border" style="background:#faf9f5;border-color:var(--border)">
+                    <div class="text-xs font-bold mb-2" style="color:var(--muted)">Anexar evidência ou material (opcional):</div>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="btn-ghost text-xs cursor-pointer">
+                            <i data-lucide="image" class="w-4 h-4" style="color:var(--amber)"></i> Imagem
+                            <input type="file" accept="image/*" class="hidden" onchange="handleAttachmentUpload(event, 'doubtModal', 'image')">
+                        </label>
+                        <label class="btn-ghost text-xs cursor-pointer">
+                            <i data-lucide="file-up" class="w-4 h-4" style="color:var(--blue)"></i> Arquivo
+                            <input type="file" class="hidden" onchange="handleAttachmentUpload(event, 'doubtModal', 'file')">
+                        </label>
+                        <button type="button" class="btn-ghost text-xs" onclick="promptLinkAttachment('doubtModal')">
+                            <i data-lucide="link" class="w-4 h-4" style="color:var(--green)"></i> Link do Material
+                        </button>
+                    </div>
+                    <div id="doubtModalAttachmentsPreview" class="flex flex-wrap gap-2 mt-2"></div>
+                </div>
+
+                <p class="text-[12px] font-semibold" style="color:var(--muted)">Sua dúvida entra no chat da task e fica visível para outros analistas e para a gestão.</p>
+            </div>
+            <div class="p-6 border-t flex justify-end gap-3" style="border-color:var(--border)">
+                <button class="btn-ghost" onclick="closeModal('doubtModal')">Cancelar</button>
+                <button class="btn-primary" onclick="submitDoubt()"><i data-lucide="send" class="w-4 h-4"></i> Enviar Dúvida</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LIGHTBOX DE IMAGEM ==================== -->
+    <div id="imageLightbox" class="modal-overlay hidden" style="z-index:90;align-items:center" onclick="closeModal('imageLightbox')">
+        <div class="relative max-w-4xl w-full flex flex-col items-center">
+            <button class="mb-3 px-4 py-2 rounded-full bg-white text-black font-bold text-xs flex items-center gap-2 shadow-lg" onclick="closeModal('imageLightbox')">
+                <i data-lucide="x" class="w-4 h-4"></i> Fechar visualização
+            </button>
+            <img id="lightboxImg" src="" alt="Preview" class="max-h-[80vh] rounded-2xl shadow-2xl border-4 border-white object-contain bg-white" onclick="event.stopPropagation()">
+            <p id="lightboxCaption" class="mt-2 text-white text-xs font-bold"></p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span id="toastMsg"></span></div>
+
+    <script>
+        /* ==================== SEED DATA ==================== */
+        const SEED_TASKS = [
+            {
+                id: 't1', title: 'Suspensão Temporária em Lote', category: 'Sign-Up', status: 'done',
+                period: 'Novembro 2026', sla: 'SLA 24h', score: 'Assertividade: 94,2%',
+                materialLink: 'https://docs.google.com/document/d/exemplo-playbook-suspensao',
+                attachments: [
+                    { type: 'link', name: 'Playbook Oficial de Suspensão (PDF/Drive)', url: 'https://docs.google.com/document/d/exemplo-playbook-suspensao' }
+                ],
+                summary: 'Suspensão preventiva de 128 lojas com documentos de cadastro inválidos, preservando a experiência do usuário na busca.',
+                objective: 'Reduzir a poluição do marketplace removendo temporariamente lojas com CNPJ/razão social inválidos ou duplicados, até que a validação completa do Sign-Up seja refeita.',
+                expected: 'Analisar as 128 lojas da fila em até 24h, registrar o motivo exato da suspensão em cada caso e sinalizar no CRM a pendência para reativação.',
+                impact: 'Evita o bloqueio do repasse financeiro dos restaurantes parceiros e protege o usuário final de pedidos que não serão entregues, reduzindo reembolsos e churn.',
+                steps: [
+                    'Exportar a lista de lojas sinalizadas pelo robô de consistência no painel de operações.',
+                    'Conferir CNPJ na Receita e razão social no contrato anexado no Sign-Up.',
+                    'Aplicar suspensão temporária com o motivo padrão "Doc. inválido" no painel da loja.',
+                    'Registrar o caso no CRM com link da loja, motivo e prazo de reavaliação.',
+                    'Atualizar a planilha de lote no drive compartilhado com o status final de cada linha.'
+                ],
+                closingOptions: [
+                    'Todas as lojas do lote com suspensão aplicada e motivo registrado no CRM.',
+                    'Planilha do lote 100% atualizada com status final e aprovada pela liderança.'
+                ],
+                correct: 'Suspensão aplicada com motivo "Doc. inválido – CNPJ 12.345/0001-78 suspenso na Receita em 12/11", CRM preenchido com link e prazo de reavaliação em 7 dias.',
+                wrong: 'Suspensão aplicada com motivo "ok", sem conferência na Receita e sem registro no CRM. Lote aprovado em massa sem auditoria — nota zero na qualidade.',
+                processHistory: [
+                    {
+                        id: 'ph1',
+                        date: '2026-11-28',
+                        author: 'Gestão · Ops',
+                        title: 'Obrigatoriedade de consulta no QSA da Receita Federal',
+                        before: 'Bastaba validar apenas o status "Ativo" no cartão CNPJ simplificado antes de suspender.',
+                        after: 'Agora é obrigatório abrir o Quadro de Sócios (QSA) para confirmar se o titular do contrato social consta na base antes de aplicar a suspensão.'
+                    }
+                ],
+                doubts: [
+                    {
+                        id: 'd1', author: 'Carlos · Analista', date: '24/11 · 10:12',
+                        text: 'Se a loja está com CNPJ suspenso na Receita mas já tem pedidos em andamento, suspendo na mesma ou espero os pedidos fecharem?',
+                        attachments: [],
+                        replies: [
+                            { author: 'Marina · Analista', date: '24/11 · 10:40', text: 'No meu lote eu suspendi na hora e os pedidos em andamento foram cancelados automaticamente.', attachments: [] },
+                            { author: 'Gestão', date: '24/11 · 14:05', text: 'Correção oficial: suspender imediatamente. O sistema compensa o parceiro pelos pedidos já aceitos. Não esperar o pedido fechar.', attachments: [{ type: 'link', name: 'Regra de Compensação Financeira', url: 'https://docs.google.com/document/d/regra-compensacao' }] }
+                        ],
+                        resolved: true
+                    }
+                ],
+                faq: [
+                    {
+                        q: 'Posso suspender em lote sem abrir loja por loja?',
+                        a: 'Sim, desde que cada linha da planilha tenha o motivo conferido na Receita. A conferência individual é obrigatória — o lote apenas acelera a aplicação.',
+                        attachments: [{ type: 'link', name: 'Planilha Modelo de Lote', url: 'https://docs.google.com/spreadsheets/d/modelo-lote' }]
+                    },
+                    {
+                        q: 'Suspensão temporária expira sozinha?',
+                        a: 'Sim, em 7 dias. Se a pendência do documento continuar, o caso volta para a fila de reavaliação do time de Sign-Up.',
+                        attachments: []
+                    }
+                ],
+                feedback: {
+                    score: '96,4%',
+                    positives: 'Adesão de 100% ao SLA de 24h e padrão de escrita no CRM acima da meta.',
+                    attention: '3 casos de suspensão definitiva aplicada no lugar da temporária, gerando retrabalho do time de parcerias.',
+                    action: 'Criar macro no CRM com os motivos padronizados e revisão dupla em lotes acima de 30 lojas até 15/12.'
+                }
+            },
+            {
+                id: 't2', title: 'Alteração de CNPJ e Razão Social', category: 'Financeiro', status: 'ongoing',
+                period: 'Dezembro 2026', sla: 'SLA 48h', score: 'Assertividade: 91,7%',
+                materialLink: 'https://docs.google.com/document/d/manual-alteracao-cnpj',
+                attachments: [],
+                summary: 'Reprocessar dados cadastrais de lojas que migraram de regime societário, garantindo que o repasse caia na conta certa.',
+                objective: 'Assegurar que qualquer mudança de CNPJ/razão social seja refletida em todos os sistemas (cadastro, repasse, nota fiscal) sem interromper as vendas da loja.',
+                expected: 'Validar documento novo, contratos e titularidade da conta bancária em até 48h, com aprovação documental completa antes da alteração.',
+                impact: 'Um erro aqui bloqueia o repasse financeiro do parceiro e gera notas fiscais incorretas — risco direto de multa, churn e retrabalho do Financeiro.',
+                steps: [
+                    'Receber a solicitação formal via chamado com os documentos novos anexados.',
+                    'Conferir CNPJ na Receita, contrato social e titularidade da conta bancária.',
+                    'Solicitar atualização cadastral no sistema de repasse para o Financeiro.',
+                    'Acompanhar a emissão das próximas notas fiscais com os dados novos.',
+                    'Comunicar o parceiro da conclusão e encerrar o chamado com resumo.'
+                ],
+                closingOptions: [
+                    'Alteração refletida nos 3 sistemas (cadastro, repasse e NF) e chamado encerrado com resumo.',
+                    'Caso devolvido ao parceiro com lista documental pendente e chamado pausado oficialmente.'
+                ],
+                correct: 'Chamado com contrato social + cartão CNPJ + comprovante bancário conferidos; alteração refletida em cadastro, repasse e NF antes do ciclo seguinte.',
+                wrong: 'Alterar apenas o campo de cadastro sem mexer no repasse, ou aceitar print de WhatsApp como comprovante de titularidade. Gera repasse em conta errada.',
+                processHistory: [],
+                doubts: [],
+                faq: [],
+                feedback: null
+            },
+            {
+                id: 't3', title: 'Afiliação de Loja à Marca (KA)', category: 'Menu', status: 'attention',
+                period: 'Novembro 2026', sla: 'SLA 72h', score: 'Assertividade: 88,3%',
+                materialLink: 'https://docs.google.com/document/d/guia-afiliacao-ka',
+                attachments: [],
+                summary: 'Vincular lojas independentes às contas de marca (Key Account), unificando catálogo, preços e campanhas.',
+                objective: 'Garantir que as lojas afiliadas a uma marca herdem o catálogo e as campanhas da matriz, mantendo a consistência da marca no app.',
+                expected: 'Mapear a árvore da marca, afiliar cada loja no painel e validar que o menu sincronizou com os preços da matriz.',
+                impact: 'Loja fora da árvore da marca roda preço e campanha divergentes, quebrando a experiência do usuário e a negociação comercial com a KA.',
+                steps: [
+                    'Confirmar com o Comercial a lista oficial de lojas pertencentes à marca.',
+                    'Afiliar cada loja à conta-mãe no painel de gestão de catálogo.',
+                    'Disparar a sincronização de menu e conferir preços de 3 produtos âncora.',
+                    'Validar as campanhas ativas da marca em cada loja afiliada.',
+                    'Reportar divergências encontradas para a marca e registrar no CRM.'
+                ],
+                closingOptions: [
+                    'Todas as lojas da lista oficial afiliadas, com menu sincronizado e conferência de 3 produtos âncora registrada.',
+                    'Divergências mapeadas e reportadas à marca com print + nome da loja, aguardando posicionamento oficial.'
+                ],
+                correct: 'Loja afiliada com menu 100% sincronizado, preços âncora conferidos e campanhas da marca ativas; divergência reportada com print e loja.',
+                wrong: 'Afiliar a loja e assumir que o menu sincronizou sozinho. Loja ficou 5 dias com preço antigo em campanha da marca — caso de atenção na retrospectiva.',
+                processHistory: [],
+                doubts: [],
+                faq: [],
+                feedback: {
+                    score: '88,3%',
+                    positives: 'Boa comunicação com o Comercial e documentação da árvore de marcas no drive.',
+                    attention: 'Sincronização de menu validada em apenas 40% das lojas; campanhas divergentes chegaram ao cliente final.',
+                    action: 'Tornar a conferência de 3 produtos âncora obrigatória (checklist travado) e criar alerta de menu dessincronizado.'
+                }
+            }
+        ];
+
+        const SEED_WEEKLY_FEEDBACKS = [
+            {
+                id: 'wfb1',
+                weekKey: '2026-W46',
+                label: 'Semana 46 (09/11 a 13/11)',
+                month: 'Novembro 2026',
+                score: 91.4,
+                volume: '1.180 tasks auditadas',
+                positives: 'Excelente velocidade na fila de Validação de Endereço e redução de 18% no tempo médio de atendimento.',
+                attention: 'Divergência na conferência de preços âncora nas lojas KA.',
+                action: 'Aplicar checklist de 3 produtos obrigatórios antes de encerrar chamados de Menu.'
+            },
+            {
+                id: 'wfb2',
+                weekKey: '2026-W47',
+                label: 'Semana 47 (16/11 a 20/11)',
+                month: 'Novembro 2026',
+                score: 93.8,
+                volume: '1.310 tasks auditadas',
+                positives: 'Evolução de +2,4% na assertividade geral da equipe; zero erros críticos no Financeiro.',
+                attention: 'Alguns registros no CRM sem o link direto da loja anexado.',
+                action: 'Usar o template padrão de encerramento do CRM em 100% dos chamados.'
+            },
+            {
+                id: 'wfb3',
+                weekKey: '2026-W48',
+                label: 'Semana 48 (23/11 a 27/11)',
+                month: 'Novembro 2026',
+                score: 95.6,
+                volume: '1.425 tasks auditadas',
+                positives: 'Melhor marca de Novembro! Time atingiu a meta ouro em Sign-Up e Menu.',
+                attention: 'Atenção redobrada à nova regra de consulta do QSA na Receita Federal.',
+                action: 'Manter ritmo e revisar o comunicado de atualização da task de Suspensão.'
+            },
+            {
+                id: 'wfb4',
+                weekKey: '2026-W49',
+                label: 'Semana 49 (30/11 a 04/12)',
+                month: 'Dezembro 2026',
+                score: 96.2,
+                volume: '1.290 tasks auditadas',
+                positives: 'Abertura de Dezembro acima da meta (96,2%), com alta aderência ao novo fluxo do QSA.',
+                attention: 'Pequeno acúmulo na fila de Alteração de CNPJ no período da tarde.',
+                action: 'Priorizar chamados de CNPJ com SLA próximo de 36h logo no início do turno.'
+            }
+        ];
+
+        const SEED_ANNOUNCEMENTS = [
+            {
+                id: 'ann1',
+                taskId: 't1',
+                taskTitle: 'Suspensão Temporária em Lote',
+                date: '2026-11-28',
+                title: 'Mudança na validação de CNPJ antes da suspensão',
+                summary: 'A partir de hoje, a auditoria exigirá a confirmação do quadro societário (QSA) para evitar suspensões indevidas de filiais.',
+                before: 'Bastaba validar apenas o status "Ativo" no cartão CNPJ simplificado antes de suspender.',
+                after: 'Obrigatório abrir o Quadro de Sócios (QSA) na Receita Federal e conferir o titular do contrato antes de aplicar suspensão.'
+            }
+        ];
+
+        /* ==================== STATE ==================== */
+        let tasks = [];
+        let weeklyFeedbacks = [];
+        let announcements = [];
+        let seenAnnouncements = [];
+        let activePopupAnnouncementId = null;
+
+        let currentMainSection = 'tasks';
+        let currentFilter = 'all';
+        let currentView = 'analyst';
+        let currentTaskId = null;
+        let detailChecked = {};
+        let currentDetailTab = 'context';
+        let editingTaskId = null;
+        let doubtForTaskId = null;
+
+        let builderSteps = [''];
+        let builderClosing = [''];
+        let draftTaskAttachments = [];
+        let draftDoubtAttachments = [];
+        let draftReplyAttachments = {}; // keyed by doubtId
+        let draftFaqAttachments = [];
+
+        /* ==================== STORAGE & SAFETY ==================== */
+        function safePersist() {
+            try {
+                localStorage.setItem('qi_tasks_v2', JSON.stringify(tasks));
+                localStorage.setItem('qi_weekly_fb_v2', JSON.stringify(weeklyFeedbacks));
+                localStorage.setItem('qi_announcements_v2', JSON.stringify(announcements));
+                localStorage.setItem('qi_seen_ann_v2', JSON.stringify(seenAnnouncements));
+            } catch (e) {
+                if (e.name === 'QuotaExceededError' || e.code === 22) {
+                    showToast('Armazenamento local cheio! Remova anexos antigos ou use links externos.');
+                }
+            }
+        }
+
+        function loadAllData() {
+            try {
+                const sTasks = JSON.parse(localStorage.getItem('qi_tasks_v2'));
+                tasks = Array.isArray(sTasks) && sTasks.length ? sTasks : JSON.parse(JSON.stringify(SEED_TASKS));
+
+                const sWfb = JSON.parse(localStorage.getItem('qi_weekly_fb_v2'));
+                weeklyFeedbacks = Array.isArray(sWfb) && sWfb.length ? sWfb : JSON.parse(JSON.stringify(SEED_WEEKLY_FEEDBACKS));
+
+                const sAnn = JSON.parse(localStorage.getItem('qi_announcements_v2'));
+                announcements = Array.isArray(sAnn) && sAnn.length ? sAnn : JSON.parse(JSON.stringify(SEED_ANNOUNCEMENTS));
+
+                const sSeen = JSON.parse(localStorage.getItem('qi_seen_ann_v2'));
+                seenAnnouncements = Array.isArray(sSeen) ? sSeen : [];
+            } catch (e) {
+                tasks = JSON.parse(JSON.stringify(SEED_TASKS));
+                weeklyFeedbacks = JSON.parse(JSON.stringify(SEED_WEEKLY_FEEDBACKS));
+                announcements = JSON.parse(JSON.stringify(SEED_ANNOUNCEMENTS));
+                seenAnnouncements = [];
+            }
+            safePersist();
+        }
+
+        /* ==================== HELPERS ==================== */
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const sanitizeUrl = url => {
+            const u = String(url || '').trim();
+            if (/^https?:\/\//i.test(u)) return u;
+            if (u.startsWith('data:image/') || u.startsWith('data:application/pdf') || u.startsWith('data:text/')) return u;
+            return 'https://' + u.replace(/^\/+/, '');
+        };
+        const formatDateBr = iso => {
+            if (!iso) return '—';
+            const parts = iso.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+        };
+        const nowLabel = () => new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        const STATUS_MAP = {
+            done: { label: 'Concluída', dot: '#1E8E3E', bg: '#E6F4EA', fg: '#1E8E3E' },
+            ongoing: { label: 'Em andamento', dot: '#F5B800', bg: '#FEF7E0', fg: '#B06000' },
+            attention: { label: 'Atenção', dot: '#D93025', bg: '#FCE8E6', fg: '#D93025' }
+        };
+
+        function refreshIcons() { lucide.createIcons(); }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption || '';
+            openModal('imageLightbox');
+        }
+
+        /* ==================== ATTACHMENTS ENGINE (IMAGE COMPRESSION, FILE, LINK) ==================== */
+        function compressImage(file, maxWidth = 1000, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function getAttachmentTargetArray(contextKey) {
+            if (contextKey === 'taskForm') return draftTaskAttachments;
+            if (contextKey === 'doubtModal') return draftDoubtAttachments;
+            if (contextKey === 'faqForm') return draftFaqAttachments;
+            if (contextKey.startsWith('reply:')) {
+                const dId = contextKey.split(':')[1];
+                if (!draftReplyAttachments[dId]) draftReplyAttachments[dId] = [];
+                return draftReplyAttachments[dId];
+            }
+            return [];
+        }
+
+        function renderAttachmentPreview(contextKey) {
+            const arr = getAttachmentTargetArray(contextKey);
+            let containerId = '';
+            if (contextKey === 'taskForm') containerId = 'taskFormAttachmentsPreview';
+            else if (contextKey === 'doubtModal') containerId = 'doubtModalAttachmentsPreview';
+            else if (contextKey === 'faqForm') containerId = 'faqAttachmentsPreview';
+            else if (contextKey.startsWith('reply:')) containerId = 'replyPreview-' + contextKey.split(':')[1];
+
+            const el = document.getElementById(containerId);
+            if (!el) return;
+
+            el.innerHTML = arr.map((att, idx) => {
+                const icon = att.type === 'image' ? 'image' : att.type === 'file' ? 'file-text' : 'link';
+                return `
+                <span class="attachment-chip">
+                    <i data-lucide="${icon}" class="w-3.5 h-3.5" style="color:var(--amber)"></i>
+                    <span class="max-w-[160px] truncate">${esc(att.name)}</span>
+                    <button type="button" class="ml-1 text-red-600 hover:opacity-75" onclick="removeDraftAttachment('${contextKey}', ${idx})">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </span>`;
+            }).join('');
+            refreshIcons();
+        }
+
+        function removeDraftAttachment(contextKey, idx) {
+            const arr = getAttachmentTargetArray(contextKey);
+            arr.splice(idx, 1);
+            renderAttachmentPreview(contextKey);
+        }
+
+        async function handleAttachmentUpload(event, contextKey, type) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const arr = getAttachmentTargetArray(contextKey);
+
+            if (type === 'image') {
+                if (!file.type.startsWith('image/')) {
+                    showToast('Selecione um arquivo de imagem válido');
+                    return;
+                }
+                try {
+                    const compressedDataUrl = await compressImage(file);
+                    arr.push({ type: 'image', name: file.name, url: compressedDataUrl });
+                    renderAttachmentPreview(contextKey);
+                    showToast('Imagem anexada com sucesso');
+                } catch (err) {
+                    showToast('Erro ao processar imagem');
+                }
+            } else {
+                // Limite de 1.5MB para arquivos genéricos no localStorage
+                if (file.size > 1.5 * 1024 * 1024) {
+                    showToast('Arquivo muito grande (máx. 1,5 MB). Para arquivos maiores, use Link do Drive.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = e => {
+                    arr.push({
+                        type: 'file',
+                        name: `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`,
+                        rawName: file.name,
+                        url: e.target.result
+                    });
+                    renderAttachmentPreview(contextKey);
+                    showToast('Arquivo anexado');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function promptLinkAttachment(contextKey) {
+            const url = prompt('Cole o link do material (Google Drive, Docs, Planilha, etc.):');
+            if (!url || !url.trim()) return;
+            const label = prompt('Título para exibir no link (opcional):', 'Material de Apoio');
+            const arr = getAttachmentTargetArray(contextKey);
+            arr.push({
+                type: 'link',
+                name: (label && label.trim()) ? label.trim() : url.trim(),
+                url: sanitizeUrl(url)
+            });
+            renderAttachmentPreview(contextKey);
+            showToast('Link adicionado');
+        }
+
+        function renderAttachmentsBlock(attachments) {
+            if (!Array.isArray(attachments) || !attachments.length) return '';
+            const images = attachments.filter(a => a.type === 'image');
+            const others = attachments.filter(a => a.type !== 'image');
+
+            return `
+            <div class="mt-3 space-y-2">
+                ${images.length ? `
+                <div class="flex flex-wrap gap-2">
+                    ${images.map(img => `
+                        <div class="group relative cursor-pointer rounded-xl overflow-hidden border bg-white" style="border-color:var(--border)" onclick="openLightbox('${img.url}', '${esc(img.name)}')">
+                            <img src="${img.url}" alt="${esc(img.name)}" class="h-20 w-28 object-cover group-hover:opacity-90 transition">
+                            <div class="px-2 py-1 text-[10px] font-bold truncate max-w-[112px] bg-white">${esc(img.name)}</div>
+                        </div>
+                    `).join('')}
+                </div>` : ''}
+                ${others.length ? `
+                <div class="flex flex-wrap gap-2">
+                    ${others.map(item => {
+                        if (item.type === 'file') {
+                            return `<a href="${item.url}" download="${esc(item.rawName || item.name)}" class="attachment-chip" onclick="event.stopPropagation()">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5" style="color:var(--blue)"></i>
+                                <span>${esc(item.name)}</span>
+                            </a>`;
+                        }
+                        return `<a href="${esc(sanitizeUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="attachment-chip" onclick="event.stopPropagation()">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5" style="color:var(--green)"></i>
+                            <span>${esc(item.name)}</span>
+                        </a>`;
+                    }).join('')}
+                </div>` : ''}
+            </div>`;
+        }
+
+        /* ==================== NAVIGATION & ROLES ==================== */
+        function switchMainSection(sec) {
+            currentMainSection = sec;
+            document.getElementById('section-tasks').classList.toggle('hidden', sec !== 'tasks');
+            document.getElementById('section-feedbacks').classList.toggle('hidden', sec !== 'feedbacks');
+
+            document.getElementById('nav-tasks').classList.toggle('active', sec === 'tasks');
+            document.getElementById('nav-feedbacks').classList.toggle('active', sec === 'feedbacks');
+
+            if (sec === 'tasks') {
+                document.getElementById('pageTitle').textContent = 'Wiki Tasks';
+                document.getElementById('pageSubtitle').textContent = 'Todas as diretrizes, materiais de apoio, atualizações de processo e dúvidas em um só lugar.';
+                renderTasks();
+            } else {
+                document.getElementById('pageTitle').textContent = 'Progresso & Feedbacks da Gestão';
+                document.getElementById('pageSubtitle').textContent = 'Acompanhe a evolução semanal e mensal da equipe publicada pela liderança.';
+                populateMonthFilter();
+                renderWeeklyFeedbacks();
+            }
+            refreshIcons();
+        }
+
+        function setView(v) {
+            currentView = v;
+            const isMgmt = v === 'mgmt';
+            document.getElementById('btnViewAnalyst').classList.toggle('active', !isMgmt);
+            document.getElementById('btnViewMgmt').classList.toggle('active', isMgmt);
+
+            // Atualizar identidade na sidebar & topbar
+            document.getElementById('viewRoleTag').textContent = isMgmt ? 'Visão Gestão' : 'Modo Consulta';
+            document.getElementById('viewRoleTag').style.background = isMgmt ? 'var(--primary-soft)' : '#EFEDE5';
+            document.getElementById('viewRoleTag').style.color = isMgmt ? 'var(--amber)' : 'var(--ink)';
+
+            document.getElementById('userAvatar').textContent = isMgmt ? 'GE' : 'VA';
+            document.getElementById('userNameLabel').textContent = isMgmt ? 'Gestão Ops' : 'Van';
+            document.getElementById('userRoleLabel').textContent = isMgmt ? 'Liderança · Qualidade' : 'Vanessa · Sign-Up';
+
+            // Mostrar/ocultar botões exclusivos da gestão
+            document.getElementById('btnNewTask').classList.toggle('hidden', !isMgmt);
+            document.getElementById('btnNewAnnouncement').classList.toggle('hidden', !isMgmt);
+            document.getElementById('btnAddWeeklyFb').classList.toggle('hidden', !isMgmt);
+            document.getElementById('btnModalNewAnn').classList.toggle('hidden', !isMgmt);
+
+            if (currentMainSection === 'tasks') renderTasks();
+            else renderWeeklyFeedbacks();
+
+            showToast(isMgmt ? 'Visão Gestão ativada — criação, edição e comunicados liberados' : 'Visão Analista ativada — modo consulta');
+            refreshIcons();
+        }
+
+        /* ==================== ANNOUNCEMENTS (POPUP + HISTORY) ==================== */
+        function updateUnreadAnnouncementBadges() {
+            const unread = announcements.filter(a => !seenAnnouncements.includes(a.id));
+            const count = unread.length;
+            const sidebarBadge = document.getElementById('unreadBadgeSidebar');
+            const bellDot = document.getElementById('unreadBellDot');
+
+            if (count > 0) {
+                sidebarBadge.textContent = count;
+                sidebarBadge.classList.remove('hidden');
+                bellDot.classList.remove('hidden');
+            } else {
+                sidebarBadge.classList.add('hidden');
+                bellDot.classList.add('hidden');
+            }
+        }
+
+        function checkAndShowUnreadPopup() {
+            const unread = announcements.filter(a => !seenAnnouncements.includes(a.id));
+            if (!unread.length) return;
+            const latest = unread[0];
+            showAnnouncementPopup(latest);
+        }
+
+        function showAnnouncementPopup(ann) {
+            activePopupAnnouncementId = ann.id;
+            document.getElementById('annPopupDate').textContent = formatDateBr(ann.date);
+            document.getElementById('annPopupTitle').textContent = ann.title;
+            document.getElementById('annPopupTask').textContent = ann.taskTitle || 'Geral';
+            document.getElementById('annPopupSummary').textContent = ann.summary;
+            document.getElementById('annPopupBefore').textContent = ann.before;
+            document.getElementById('annPopupAfter').textContent = ann.after;
+
+            const goBtn = document.getElementById('annPopupGoTaskBtn');
+            if (ann.taskId && tasks.some(t => t.id === ann.taskId)) {
+                goBtn.classList.remove('hidden');
+                goBtn.onclick = () => {
+                    acknowledgeCurrentAnnouncement();
+                    openDetail(ann.taskId, 'history');
+                };
+            } else {
+                goBtn.classList.add('hidden');
+            }
+
+            openModal('announcementPopupModal');
+            refreshIcons();
+        }
+
+        function acknowledgeCurrentAnnouncement() {
+            if (activePopupAnnouncementId && !seenAnnouncements.includes(activePopupAnnouncementId)) {
+                seenAnnouncements.push(activePopupAnnouncementId);
+                safePersist();
+            }
+            closeModal('announcementPopupModal');
+            updateUnreadAnnouncementBadges();
+            // Se houver outro comunicado não lido na fila, exibe o próximo
+            const nextUnread = announcements.find(a => !seenAnnouncements.includes(a.id));
+            if (nextUnread) {
+                setTimeout(() => showAnnouncementPopup(nextUnread), 250);
+            }
+        }
+
+        function openAnnouncementsModal() {
+            const container = document.getElementById('announcementsListContent');
+            if (!announcements.length) {
+                container.innerHTML = `<div class="text-center py-10"><p class="font-bold">Nenhum comunicado registrado</p></div>`;
+            } else {
+                container.innerHTML = announcements.map(a => {
+                    const isNew = !seenAnnouncements.includes(a.id);
+                    return `
+                    <div class="card p-5" style="${isNew ? 'border-color:var(--primary);background:var(--primary-soft)' : ''}">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-2">
+                                ${isNew ? '<span class="badge" style="background:var(--red);color:#fff">NOVO</span>' : ''}
+                                <span class="badge" style="background:#EFEDE5;color:var(--ink)">${esc(a.taskTitle)}</span>
+                                <span class="text-xs font-bold" style="color:var(--muted)">${formatDateBr(a.date)}</span>
+                            </div>
+                            ${a.taskId ? `<button class="btn-ghost text-xs py-1 px-3" onclick="closeModal('announcementsListModal');openDetail('${a.taskId}','history')">Abrir Task</button>` : ''}
+                        </div>
+                        <h4 class="font-extrabold text-base mt-2">${esc(a.title)}</h4>
+                        <p class="text-xs font-medium mt-1" style="color:var(--muted)">${esc(a.summary)}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                            <div class="p-3 rounded-xl border" style="background:var(--red-bg);border-color:#F3C2BD">
+                                <div class="text-[10px] font-extrabold uppercase" style="color:var(--red)">Antes</div>
+                                <p class="text-xs mt-1" style="color:#7a201a">${esc(a.before)}</p>
+                            </div>
+                            <div class="p-3 rounded-xl border" style="background:var(--green-bg);border-color:#BFE5C8">
+                                <div class="text-[10px] font-extrabold uppercase" style="color:var(--green)">Atual</div>
+                                <p class="text-xs mt-1" style="color:#1a4d28">${esc(a.after)}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            // Marca todos como vistos ao abrir a central
+            announcements.forEach(a => {
+                if (!seenAnnouncements.includes(a.id)) seenAnnouncements.push(a.id);
+            });
+            safePersist();
+            updateUnreadAnnouncementBadges();
+            openModal('announcementsListModal');
+            refreshIcons();
+        }
+
+        function openNewAnnouncementModal(preselectedTaskId) {
+            const select = document.getElementById('annTaskId');
+            select.innerHTML = tasks.map(t => `<option value="${t.id}" ${t.id === preselectedTaskId ? 'selected' : ''}>${esc(t.title)} (${esc(t.category)})</option>`).join('');
+            document.getElementById('annDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('annTitle').value = '';
+            document.getElementById('annSummary').value = '';
+            document.getElementById('annBefore').value = '';
+            document.getElementById('annAfter').value = '';
+            openModal('newAnnouncementModal');
+        }
+
+        function saveAnnouncement() {
+            const taskId = document.getElementById('annTaskId').value;
+            const date = document.getElementById('annDate').value;
+            const title = document.getElementById('annTitle').value.trim();
+            const summary = document.getElementById('annSummary').value.trim();
+            const before = document.getElementById('annBefore').value.trim();
+            const after = document.getElementById('annAfter').value.trim();
+
+            if (!title || !before || !after) {
+                showToast('Preencha o título, como era antes e como passa a ser.');
+                return;
+            }
+
+            const task = tasks.find(t => t.id === taskId);
+            const annId = 'ann' + Date.now();
+
+            const newAnn = {
+                id: annId,
+                taskId,
+                taskTitle: task ? task.title : 'Geral',
+                date: date || new Date().toISOString().split('T')[0],
+                title,
+                summary: summary || 'Atualização de regra operacional publicada pela gestão.',
+                before,
+                after
+            };
+
+            announcements.unshift(newAnn);
+
+            // Salva também dentro do histórico de mudanças da própria task
+            if (task) {
+                task.processHistory = task.processHistory || [];
+                task.processHistory.unshift({
+                    id: 'ph' + Date.now(),
+                    date: newAnn.date,
+                    author: 'Gestão · Ops',
+                    title,
+                    before,
+                    after
+                });
+            }
+
+            safePersist();
+            updateUnreadAnnouncementBadges();
+            closeModal('newAnnouncementModal');
+            if (currentTaskId === taskId && !document.getElementById('detailModal').classList.contains('hidden')) {
+                openDetail(taskId, 'history');
+            }
+            renderTasks();
+            showToast('Mudança anunciada e salva no histórico da task!');
+        }
+
+        /* ==================== WEEKLY FEEDBACKS (1 POR SEMANA + VISÃO MENSAL) ==================== */
+        function updateSidebarMonthlyMetric() {
+            if (!weeklyFeedbacks.length) return;
+            const latestMonth = weeklyFeedbacks[weeklyFeedbacks.length - 1].month;
+            const monthItems = weeklyFeedbacks.filter(w => w.month === latestMonth);
+            const avg = monthItems.reduce((acc, cur) => acc + Number(cur.score || 0), 0) / monthItems.length;
+            document.getElementById('sidebarMonthAvg').textContent = avg.toFixed(1).replace('.', ',') + '%';
+            document.getElementById('sidebarMonthLabel').textContent = `Média · ${latestMonth}`;
+        }
+
+        function populateMonthFilter() {
+            const sel = document.getElementById('fbMonthFilter');
+            const currentVal = sel.value;
+            const months = [...new Set(weeklyFeedbacks.map(w => w.month))];
+            sel.innerHTML = `<option value="all">Todos os meses (${weeklyFeedbacks.length} semanas)</option>` +
+                months.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+            if (months.includes(currentVal)) sel.value = currentVal;
+        }
+
+        function renderWeeklyFeedbacks() {
+            const selectedMonth = document.getElementById('fbMonthFilter').value;
+            const sorted = [...weeklyFeedbacks].sort((a, b) => a.weekKey.localeCompare(b.weekKey));
+            const filtered = selectedMonth === 'all' ? sorted : sorted.filter(w => w.month === selectedMonth);
+
+            // Summary cards
+            const summaryEl = document.getElementById('fbSummaryCards');
+            if (!filtered.length) {
+                summaryEl.innerHTML = '';
+            } else {
+                const avg = filtered.reduce((acc, cur) => acc + Number(cur.score || 0), 0) / filtered.length;
+                const latest = filtered[filtered.length - 1];
+                const prev = filtered.length > 1 ? filtered[filtered.length - 2] : null;
+                const delta = prev ? (latest.score - prev.score) : 0;
+                const deltaSign = delta > 0 ? '+' : '';
+                const deltaColor = delta >= 0 ? 'var(--green)' : 'var(--red)';
+
+                summaryEl.innerHTML = `
+                <div class="card p-5">
+                    <div class="text-xs font-extrabold uppercase" style="color:var(--muted)">Média do Período</div>
+                    <div class="text-3xl font-extrabold mt-1">${avg.toFixed(1).replace('.', ',')}%</div>
+                    <div class="text-xs font-semibold mt-1" style="color:var(--muted)">Baseado em ${filtered.length} semana(s)</div>
+                </div>
+                <div class="card p-5">
+                    <div class="text-xs font-extrabold uppercase" style="color:var(--muted)">Última Semana (${esc(latest.weekKey)})</div>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span class="text-3xl font-extrabold">${Number(latest.score).toFixed(1).replace('.', ',')}%</span>
+                        ${prev ? `<span class="text-xs font-extrabold" style="color:${deltaColor}">${deltaSign}${delta.toFixed(1).replace('.', ',')}% vs anterior</span>` : ''}
+                    </div>
+                    <div class="text-xs font-semibold mt-1" style="color:var(--muted)">${esc(latest.volume || 'Auditoria semanal')}</div>
+                </div>
+                <div class="card p-5" style="background:var(--primary-soft);border-color:#F0E3A8">
+                    <div class="text-xs font-extrabold uppercase" style="color:var(--amber)">Foco Atual da Equipe</div>
+                    <div class="text-xs font-bold mt-2 leading-relaxed" style="color:#7a5300">${esc(latest.action)}</div>
+                </div>`;
+            }
+
+            // Bar Chart
+            const chartEl = document.getElementById('weeklyChartContainer');
+            chartEl.innerHTML = filtered.map(w => {
+                const pct = Math.min(100, Math.max(10, Number(w.score || 0)));
+                const barColor = pct >= 94 ? 'var(--green)' : pct >= 90 ? 'var(--primary)' : 'var(--red)';
+                return `
+                <div class="flex-1 min-w-[76px] flex flex-col items-center gap-1.5">
+                    <span class="text-xs font-extrabold">${Number(w.score).toFixed(1).replace('.', ',')}%</span>
+                    <div class="w-full max-w-[44px] rounded-t-xl transition-all duration-500" style="height:${Math.round(pct * 1.1)}px;background:${barColor}"></div>
+                    <span class="text-[11px] font-bold text-center truncate max-w-[85px]" style="color:var(--muted)">${esc(w.weekKey)}</span>
+                </div>`;
+            }).join('');
+
+            // List (mais recente primeiro)
+            const listEl = document.getElementById('weeklyFbList');
+            const reversed = [...filtered].reverse();
+            listEl.innerHTML = reversed.map(w => `
+            <div class="card p-6">
+                <div class="flex items-center justify-between gap-3 flex-wrap pb-4 border-b" style="border-color:var(--border)">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="badge" style="background:var(--ink);color:#fff">${esc(w.label)}</span>
+                        <span class="badge" style="background:var(--primary-soft);color:var(--amber)">${esc(w.month)}</span>
+                        ${w.volume ? `<span class="text-xs font-bold" style="color:var(--muted)">· ${esc(w.volume)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="badge" style="background:var(--green-bg);color:var(--green);font-size:13px">Assertividade: ${Number(w.score).toFixed(1).replace('.', ',')}%</span>
+                        ${currentView === 'mgmt' ? `
+                        <button class="btn-icon" title="Editar feedback desta semana" onclick="openWeeklyFbModal('${w.weekKey}')">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>` : ''}
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    <div class="p-4 rounded-xl" style="background:var(--green-bg)">
+                        <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--green)">✓ Pontos Positivos</div>
+                        <p class="text-xs font-medium leading-relaxed" style="color:#1a4d28">${esc(w.positives)}</p>
+                    </div>
+                    <div class="p-4 rounded-xl" style="background:var(--red-bg)">
+                        <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--red)">! Pontos de Atenção</div>
+                        <p class="text-xs font-medium leading-relaxed" style="color:#7a201a">${esc(w.attention)}</p>
+                    </div>
+                    <div class="p-4 rounded-xl border" style="background:var(--primary-soft);border-color:#F0E3A8">
+                        <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--amber)">→ Plano de Ação</div>
+                        <p class="text-xs font-semibold leading-relaxed" style="color:#7a5300">${esc(w.action)}</p>
+                    </div>
+                </div>
+            </div>`).join('');
+
+            refreshIcons();
+        }
+
+        function getCurrentIsoWeek() {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+            const week1 = new Date(d.getFullYear(), 0, 4);
+            const weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+            return `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+        }
+
+        function openWeeklyFbModal(weekKeyToEdit) {
+            const wk = weekKeyToEdit || getCurrentIsoWeek();
+            document.getElementById('wfbWeekKey').value = wk;
+            checkExistingWeek();
+            openModal('weeklyFbModal');
+        }
+
+        function checkExistingWeek() {
+            const wk = document.getElementById('wfbWeekKey').value;
+            const existing = weeklyFeedbacks.find(w => w.weekKey === wk);
+            const alertBox = document.getElementById('wfbOverwriteAlert');
+
+            if (existing) {
+                alertBox.classList.remove('hidden');
+                document.getElementById('wfbLabel').value = existing.label;
+                document.getElementById('wfbMonth').value = existing.month;
+                document.getElementById('wfbScore').value = existing.score;
+                document.getElementById('wfbVolume').value = existing.volume || '';
+                document.getElementById('wfbPositives').value = existing.positives;
+                document.getElementById('wfbAttention').value = existing.attention;
+                document.getElementById('wfbAction').value = existing.action;
+            } else {
+                alertBox.classList.add('hidden');
+                const weekNum = wk.split('-W')[1] || '';
+                document.getElementById('wfbLabel').value = weekNum ? `Semana ${weekNum}` : '';
+                document.getElementById('wfbMonth').value = 'Dezembro 2026';
+                document.getElementById('wfbScore').value = '';
+                document.getElementById('wfbVolume').value = '';
+                document.getElementById('wfbPositives').value = '';
+                document.getElementById('wfbAttention').value = '';
+                document.getElementById('wfbAction').value = '';
+            }
+            refreshIcons();
+        }
+
+        function saveWeeklyFeedback() {
+            const weekKey = document.getElementById('wfbWeekKey').value.trim();
+            const label = document.getElementById('wfbLabel').value.trim();
+            const month = document.getElementById('wfbMonth').value.trim();
+            const score = parseFloat(document.getElementById('wfbScore').value);
+            const volume = document.getElementById('wfbVolume').value.trim();
+            const positives = document.getElementById('wfbPositives').value.trim();
+            const attention = document.getElementById('wfbAttention').value.trim();
+            const action = document.getElementById('wfbAction').value.trim();
+
+            if (!weekKey || !label || !month || isNaN(score) || !positives) {
+                showToast('Preencha semana, mês, % de assertividade e pontos positivos.');
+                return;
+            }
+
+            const idx = weeklyFeedbacks.findIndex(w => w.weekKey === weekKey);
+            const record = {
+                id: idx > -1 ? weeklyFeedbacks[idx].id : 'wfb' + Date.now(),
+                weekKey,
+                label,
+                month,
+                score,
+                volume,
+                positives,
+                attention: attention || 'Nenhum ponto crítico apontado nesta semana.',
+                action: action || 'Manter o padrão atual de qualidade.'
+            };
+
+            if (idx > -1) {
+                weeklyFeedbacks[idx] = record;
+                showToast(`Feedback da ${label} atualizado!`);
+            } else {
+                weeklyFeedbacks.push(record);
+                showToast(`Feedback semanal publicado para a equipe!`);
+            }
+
+            safePersist();
+            updateSidebarMonthlyMetric();
+            populateMonthFilter();
+            renderWeeklyFeedbacks();
+            closeModal('weeklyFbModal');
+        }
+
+        /* ==================== TASK FILTERS & GRID ==================== */
+        function setFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('#filterBar .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+            renderTasks();
+        }
+
+        function taskMatches(t) {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const matchQ = !q || [t.title, t.category, t.summary, t.period].join(' ').toLowerCase().includes(q);
+            const matchF = currentFilter === 'all'
+                || (['Sign-Up', 'Menu', 'Financeiro'].includes(currentFilter) && t.category === currentFilter)
+                || (currentFilter === 'done' && t.status === 'done')
+                || (currentFilter === 'ongoing' && (t.status === 'ongoing' || t.status === 'attention'));
+            return matchQ && matchF;
+        }
+
+        function renderTasks() {
+            const grid = document.getElementById('taskGrid');
+            const list = tasks.filter(taskMatches);
+            document.getElementById('emptyState').classList.toggle('hidden', list.length > 0);
+
+            grid.innerHTML = list.map((t, i) => {
+                const st = STATUS_MAP[t.status] || STATUS_MAP.ongoing;
+                const openDoubts = (t.doubts || []).filter(d => !d.resolved).length;
+                const hasChanges = (t.processHistory || []).length > 0;
+                return `
+                <div class="task-card card p-5 flex flex-col" style="animation-delay:${i * 50}ms" onclick="openDetail('${t.id}')">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge" style="background:var(--primary-soft);color:var(--amber)"><span class="dot" style="background:var(--primary)"></span>${esc(t.category)}</span>
+                        <span class="badge" style="background:${st.bg};color:${st.fg}"><span class="dot" style="background:${st.dot}"></span>${st.label}</span>
+                        ${hasChanges ? `<span class="badge" style="background:var(--blue-bg);color:var(--blue)"><i data-lucide="history" class="w-3 h-3"></i> Atualizada</span>` : ''}
+                        ${openDoubts ? `<span class="badge" style="background:var(--red-bg);color:var(--red)"><i data-lucide="help-circle" class="w-3 h-3"></i>${openDoubts} dúvida${openDoubts > 1 ? 's' : ''}</span>` : ''}
+                    </div>
+                    <div class="mt-3 text-[12px] font-bold" style="color:var(--muted)">${esc(t.period)} · ${esc(t.sla)}</div>
+                    <h3 class="mt-1 font-extrabold text-[16px] leading-snug">${esc(t.title)}</h3>
+                    <p class="mt-2 text-[13px] leading-[150%] flex-1" style="color:var(--muted)">${esc(t.summary)}</p>
+                    <div class="mt-4 flex items-center justify-between gap-2 flex-wrap pt-3 border-t" style="border-color:var(--border)">
+                        <span class="metric-chip"><i data-lucide="gauge" class="w-3.5 h-3.5"></i>${esc(t.score)}</span>
+                        <div class="flex items-center gap-2">
+                            ${currentView === 'mgmt' ? `
+                                <button class="btn-icon" title="Anunciar mudança nesta task" onclick="event.stopPropagation();openNewAnnouncementModal('${t.id}')"><i data-lucide="megaphone" class="w-4 h-4" style="color:var(--amber)"></i></button>
+                                <button class="btn-icon" title="Editar task" onclick="event.stopPropagation();openTaskForm('${t.id}')"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button class="btn-icon" title="Excluir task" onclick="event.stopPropagation();deleteTask('${t.id}')"><i data-lucide="trash-2" class="w-4 h-4" style="color:var(--red)"></i></button>
+                            ` : `
+                                <button class="btn-icon" title="Abrir dúvida nesta task" onclick="event.stopPropagation();openDoubtModal('${t.id}')"><i data-lucide="help-circle" class="w-4 h-4" style="color:var(--amber)"></i></button>
+                            `}
+                            <span class="inline-flex items-center gap-1 text-[13px] font-extrabold" style="color:var(--ink)">Abrir <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            refreshIcons();
+        }
+
+        function deleteTask(id) {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            if (!confirm(`Excluir a task "${t.title}" do histórico?`)) return;
+            tasks = tasks.filter(x => x.id !== id);
+            safePersist();
+            renderTasks();
+            showToast('Task excluída do histórico');
+        }
+
+        /* ==================== TASK FORM (CREATE / EDIT) ==================== */
+        function renderStepsBuilder() {
+            document.getElementById('stepsBuilder').innerHTML = builderSteps.map((v, i) => `
+            <div class="step-row flex gap-2 items-center">
+                <div class="step-num">${i + 1}</div>
+                <input class="field-input" placeholder="Descreva o passo ${i + 1}..." value="${esc(v)}" oninput="builderSteps[${i}]=this.value">
+                <button class="p-2 rounded-lg hover:bg-neutral-100 transition flex-shrink-0" onclick="removeBuilderRow(builderSteps,${i},'stepsBuilder')"><i data-lucide="trash-2" class="w-4 h-4" style="color:var(--red)"></i></button>
+            </div>`).join('');
+            refreshIcons();
+        }
+        function renderClosingBuilder() {
+            document.getElementById('closingBuilder').innerHTML = builderClosing.map((v, i) => `
+            <div class="step-row flex gap-2 items-center">
+                <span class="badge flex-shrink-0" style="background:var(--primary-soft);color:var(--amber)">Opção ${i + 1}</span>
+                <input class="field-input" placeholder="Descreva a opção ${i + 1} de fechamento..." value="${esc(v)}" oninput="builderClosing[${i}]=this.value">
+                <button class="p-2 rounded-lg hover:bg-neutral-100 transition flex-shrink-0" onclick="removeBuilderRow(builderClosing,${i},'closingBuilder')"><i data-lucide="trash-2" class="w-4 h-4" style="color:var(--red)"></i></button>
+            </div>`).join('');
+            refreshIcons();
+        }
+        function addStepRow() { builderSteps.push(''); renderStepsBuilder(); }
+        function addClosingRow() { builderClosing.push(''); renderClosingBuilder(); }
+        function removeBuilderRow(arr, i, renderTarget) {
+            arr.splice(i, 1);
+            if (renderTarget === 'stepsBuilder') renderStepsBuilder(); else renderClosingBuilder();
+        }
+
+        function openTaskForm(id) {
+            editingTaskId = id || null;
+            const t = id ? tasks.find(x => x.id === id) : null;
+
+            document.getElementById('formTitle').textContent = t ? 'Editar Task / Diretriz' : 'Nova Task / Diretriz';
+            document.getElementById('formSaveLabel').textContent = t ? 'Salvar Alterações' : 'Salvar Task no Histórico';
+
+            document.getElementById('fTitle').value = t?.title || '';
+            document.getElementById('fCategory').value = t?.category || 'Sign-Up';
+            document.getElementById('fStatus').value = t?.status || 'ongoing';
+            document.getElementById('fPeriod').value = t?.period || '';
+            document.getElementById('fSla').value = t?.sla || '';
+            document.getElementById('fScore').value = t?.score && t.score !== 'Assertividade: —' ? t.score.replace('Assertividade: ', '') : '';
+            document.getElementById('fMaterialLink').value = t?.materialLink || '';
+            document.getElementById('fSummary').value = t?.summary || '';
+            document.getElementById('fObjective').value = t?.objective || '';
+            document.getElementById('fExpected').value = t?.expected || '';
+            document.getElementById('fImpact').value = t?.impact || '';
+            document.getElementById('fCorrect').value = t?.correct || '';
+            document.getElementById('fWrong').value = t?.wrong || '';
+
+            document.getElementById('fFeedbackScore').value = t?.feedback?.score || '';
+            document.getElementById('fFeedbackAction').value = t?.feedback?.action || '';
+            document.getElementById('fFeedbackPositives').value = t?.feedback?.positives && t.feedback.positives !== '—' ? t.feedback.positives : '';
+            document.getElementById('fFeedbackAttention').value = t?.feedback?.attention && t.feedback.attention !== '—' ? t.feedback.attention : '';
+
+            draftTaskAttachments = t?.attachments ? JSON.parse(JSON.stringify(t.attachments)) : [];
+            renderAttachmentPreview('taskForm');
+
+            builderSteps = t && t.steps?.length ? [...t.steps] : [''];
+            builderClosing = t && t.closingOptions?.length ? [...t.closingOptions] : [''];
+            renderStepsBuilder();
+            renderClosingBuilder();
+            openModal('newTaskModal');
+        }
+
+        function saveTaskForm() {
+            const title = document.getElementById('fTitle').value.trim();
+            const steps = builderSteps.map(s => s.trim()).filter(Boolean);
+            const closing = builderClosing.map(s => s.trim()).filter(Boolean);
+            if (!title) { showToast('Informe o título da task'); return; }
+            if (!steps.length) { showToast('Adicione ao menos um passo'); return; }
+
+            const fbScore = document.getElementById('fFeedbackScore').value.trim();
+            const fbPos = document.getElementById('fFeedbackPositives').value.trim();
+            const fbAtt = document.getElementById('fFeedbackAttention').value.trim();
+            const fbAct = document.getElementById('fFeedbackAction').value.trim();
+
+            const rawMatLink = document.getElementById('fMaterialLink').value.trim();
+
+            const payload = {
+                title,
+                category: document.getElementById('fCategory').value,
+                status: document.getElementById('fStatus').value,
+                period: document.getElementById('fPeriod').value.trim() || 'Dezembro 2026',
+                sla: document.getElementById('fSla').value.trim() || 'SLA a definir',
+                score: document.getElementById('fScore').value.trim() ? 'Assertividade: ' + document.getElementById('fScore').value.trim() : 'Assertividade: —',
+                materialLink: rawMatLink ? sanitizeUrl(rawMatLink) : '',
+                attachments: JSON.parse(JSON.stringify(draftTaskAttachments)),
+                summary: document.getElementById('fSummary').value.trim() || 'Sem resumo cadastrado.',
+                objective: document.getElementById('fObjective').value.trim() || 'A definir pela gestão.',
+                expected: document.getElementById('fExpected').value.trim() || 'A definir pela gestão.',
+                impact: document.getElementById('fImpact').value.trim() || 'A definir pela gestão.',
+                steps,
+                closingOptions: closing,
+                correct: document.getElementById('fCorrect').value.trim() || 'A definir pela gestão.',
+                wrong: document.getElementById('fWrong').value.trim() || 'A definir pela gestão.',
+                feedback: (fbScore || fbPos || fbAtt || fbAct) ? {
+                    score: fbScore || '—',
+                    positives: fbPos || '—',
+                    attention: fbAtt || '—',
+                    action: fbAct || '—'
+                } : null
+            };
+
+            if (editingTaskId) {
+                const idx = tasks.findIndex(x => x.id === editingTaskId);
+                if (idx > -1) tasks[idx] = { ...tasks[idx], ...payload };
+                showToast('Task "' + title + '" atualizada');
+            } else {
+                tasks.unshift({ id: 't' + Date.now(), doubts: [], faq: [], processHistory: [], ...payload });
+                showToast('Task "' + title + '" salva no histórico');
+            }
+            safePersist();
+            closeModal('newTaskModal');
+            setFilter('all');
+            document.getElementById('searchInput').value = '';
+            renderTasks();
+        }
+
+        /* ==================== DETAIL MODAL ==================== */
+        function openDetail(id, tab) {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            currentTaskId = id;
+            if (tab) currentDetailTab = tab;
+            detailChecked = new Array((t.steps || []).length).fill(false);
+
+            const st = STATUS_MAP[t.status] || STATUS_MAP.ongoing;
+            const fb = t.feedback;
+            const doubts = t.doubts || [];
+            const faq = t.faq || [];
+            const procHistory = t.processHistory || [];
+            const openDoubts = doubts.filter(d => !d.resolved).length;
+            const isMgmt = currentView === 'mgmt';
+
+            draftFaqAttachments = [];
+
+            document.getElementById('detailContent').innerHTML = `
+            <!-- Header -->
+            <div class="p-6 border-b" style="border-color:var(--border)">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <button class="btn-ghost text-[13px] mb-4" onclick="closeModal('detailModal')"><i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar</button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="badge" style="background:var(--primary-soft);color:var(--amber)"><span class="dot" style="background:var(--primary)"></span>${esc(t.category)}</span>
+                            <span class="badge" style="background:${st.bg};color:${st.fg}"><span class="dot" style="background:${st.dot}"></span>${st.label}</span>
+                            <span class="badge" style="background:#F1EFE8;color:var(--muted)">${esc(t.period)} · ${esc(t.sla)}</span>
+                        </div>
+                        <h2 class="mt-3 text-xl font-extrabold tracking-tight">${esc(t.title)}</h2>
+                        <div class="mt-4 flex gap-2 flex-wrap">
+                            <button class="btn-ghost text-[13px]" onclick="openDoubtModal('${t.id}')"><i data-lucide="help-circle" class="w-4 h-4" style="color:var(--amber)"></i> Abrir Dúvida</button>
+                            ${isMgmt ? `
+                                <button class="btn-ghost text-[13px]" onclick="openNewAnnouncementModal('${t.id}')"><i data-lucide="megaphone" class="w-4 h-4" style="color:var(--blue)"></i> Registrar Mudança de Processo</button>
+                                <button class="btn-ghost text-[13px]" onclick="closeModal('detailModal');openTaskForm('${t.id}')"><i data-lucide="pencil" class="w-4 h-4"></i> Editar</button>
+                                <button class="btn-ghost text-[13px]" onclick="deleteTask('${t.id}');closeModal('detailModal')"><i data-lucide="trash-2" class="w-4 h-4" style="color:var(--red)"></i> Excluir</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <button onclick="closeModal('detailModal')" class="p-2 rounded-lg hover:bg-neutral-100 transition flex-shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+
+                <!-- Materiais de Apoio anexados na Task -->
+                ${(t.attachments && t.attachments.length) ? `
+                <div class="mt-4 p-3.5 rounded-xl border" style="background:#faf9f5;border-color:var(--border)">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wide flex items-center gap-1.5" style="color:var(--muted)">
+                        <i data-lucide="paperclip" class="w-3.5 h-3.5" style="color:var(--amber)"></i> Materiais & Anexos desta Task
+                    </div>
+                    ${renderAttachmentsBlock(t.attachments)}
+                </div>` : ''}
+
+                <!-- Progress -->
+                <div class="mt-4 card p-4" style="border-radius:12px">
+                    <div class="flex items-center justify-between text-[13px] font-extrabold">
+                        <span id="progressLabel">0 de ${t.steps.length} passos concluídos</span>
+                        <span id="progressPct" style="color:var(--muted)">0%</span>
+                    </div>
+                    <div class="progress-track mt-2"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="px-6 pt-4 flex gap-2 overflow-x-auto" id="detailTabs">
+                <button class="tab-btn" data-tab="context" onclick="switchDetailTab('context')">Alinhamento</button>
+                <button class="tab-btn" data-tab="steps" onclick="switchDetailTab('steps')">Passo a Passo</button>
+                <button class="tab-btn" data-tab="quality" onclick="switchDetailTab('quality')">Guia de Qualidade</button>
+                <button class="tab-btn" data-tab="history" onclick="switchDetailTab('history')">Histórico de Mudanças${procHistory.length ? ` (${procHistory.length})` : ''}</button>
+                <button class="tab-btn" data-tab="doubts" onclick="switchDetailTab('doubts')">Dúvidas${openDoubts ? ` (${openDoubts})` : ''}</button>
+                <button class="tab-btn" data-tab="faq" onclick="switchDetailTab('faq')">Dúvidas Frequentes</button>
+                <button class="tab-btn" data-tab="feedback" onclick="switchDetailTab('feedback')">Feedback da Task</button>
+            </div>
+
+            <div class="p-6">
+                <!-- Tab: context -->
+                <section id="tab-context" class="detail-tab hidden space-y-4">
+                    <div class="card p-5">
+                        <div class="flex items-center gap-2 font-extrabold text-sm mb-2"><i data-lucide="target" class="w-4 h-4" style="color:var(--amber)"></i> Objetivo da Task</div>
+                        <p class="text-[14px] leading-[160%]" style="color:var(--muted)">${esc(t.objective)}</p>
+                    </div>
+                    <div class="card p-5">
+                        <div class="flex items-center gap-2 font-extrabold text-sm mb-2"><i data-lucide="list-checks" class="w-4 h-4" style="color:var(--amber)"></i> O que é esperado</div>
+                        <p class="text-[14px] leading-[160%]" style="color:var(--muted)">${esc(t.expected)}</p>
+                    </div>
+                    <div class="p-5" style="background:var(--primary-soft);border:1px solid #F0E3A8;border-radius:16px">
+                        <div class="flex items-center gap-2 font-extrabold text-sm mb-2"><i data-lucide="zap" class="w-4 h-4" style="color:var(--amber)"></i> Impacto na Empresa</div>
+                        <p class="text-[14px] leading-[160%]" style="color:#7a5300">${esc(t.impact)}</p>
+                    </div>
+                </section>
+
+                <!-- Tab: steps -->
+                <section id="tab-steps" class="detail-tab hidden space-y-3">
+                    ${t.steps.map((s, i) => `
+                        <div class="step-card" onclick="toggleStep(${i})">
+                            <div class="step-num" id="stepNum-${i}">${i + 1}</div>
+                            <div class="step-title font-bold text-[14px] leading-[150%]" id="stepTitle-${i}">${esc(s)}</div>
+                            <div class="ml-auto flex-shrink-0" id="stepIcon-${i}"></div>
+                        </div>`).join('')}
+                    <div class="card p-5 mt-4">
+                        <div class="flex items-center gap-2 font-extrabold text-sm mb-3"><i data-lucide="lock-check" class="w-4 h-4" style="color:var(--amber)"></i> Como fechar a task corretamente</div>
+                        ${(t.closingOptions || []).length ? (t.closingOptions).map((o, i) => `
+                            <div class="flex items-start gap-3 py-2 ${i > 0 ? 'border-t' : ''}" style="border-color:var(--border)">
+                                <span class="badge flex-shrink-0" style="background:var(--primary-soft);color:var(--amber)">Opção ${i + 1}</span>
+                                <span class="text-[13px] font-semibold leading-[150%]">${esc(o)}</span>
+                            </div>`).join('') : '<p class="text-[13px]" style="color:var(--muted)">Nenhuma opção de fechamento cadastrada pela gestão ainda.</p>'}
+                    </div>
+                </section>
+
+                <!-- Tab: quality -->
+                <section id="tab-quality" class="detail-tab hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div style="background:#fff;border:1.5px solid #BFE5C8;border-radius:16px" class="p-5">
+                        <span class="badge" style="background:var(--green-bg);color:var(--green)"><i data-lucide="check" class="w-3.5 h-3.5"></i> Exemplo Correto</span>
+                        <p class="mt-3 text-[13px] leading-[165%] font-medium" style="color:#1a4d28">${esc(t.correct)}</p>
+                    </div>
+                    <div style="background:#fff;border:1.5px solid #F3C2BD;border-radius:16px" class="p-5">
+                        <span class="badge" style="background:var(--red-bg);color:var(--red)"><i data-lucide="x" class="w-3.5 h-3.5"></i> Exemplo Incorreto / Não Faça</span>
+                        <p class="mt-3 text-[13px] leading-[165%] font-medium" style="color:#7a201a">${esc(t.wrong)}</p>
+                    </div>
+                </section>
+
+                <!-- Tab: history (Histórico de Mudanças de Processo: Antes x Depois) -->
+                <section id="tab-history" class="detail-tab hidden space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-sm">Versionamento & Histórico de Regras da Task</h3>
+                            <p class="text-xs" style="color:var(--muted)">Registro cronológico de como o processo era feito anteriormente e a data de cada atualização.</p>
+                        </div>
+                        ${isMgmt ? `<button class="btn-primary text-xs" onclick="openNewAnnouncementModal('${t.id}')"><i data-lucide="plus" class="w-4 h-4"></i> Nova Atualização</button>` : ''}
+                    </div>
+                    ${procHistory.length ? procHistory.map(h => `
+                        <div class="card p-5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="badge" style="background:var(--blue-bg);color:var(--blue)"><i data-lucide="calendar" class="w-3 h-3"></i> Alterado em ${formatDateBr(h.date)}</span>
+                                    <span class="text-xs font-bold" style="color:var(--muted)">por ${esc(h.author || 'Gestão')}</span>
+                                </div>
+                            </div>
+                            <h4 class="font-extrabold text-sm mb-3">${esc(h.title)}</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl border" style="background:var(--red-bg);border-color:#F3C2BD">
+                                    <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--red)">Como era feito anteriormente</div>
+                                    <p class="text-xs font-medium leading-relaxed" style="color:#7a201a">${esc(h.before)}</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl border" style="background:var(--green-bg);border-color:#BFE5C8">
+                                    <div class="text-[11px] font-extrabold uppercase mb-1" style="color:var(--green)">Novo processo vigente</div>
+                                    <p class="text-xs font-medium leading-relaxed" style="color:#1a4d28">${esc(h.after)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') : `
+                        <div class="card p-10 text-center">
+                            <i data-lucide="git-commit" class="w-8 h-8 mx-auto mb-2" style="color:var(--muted)"></i>
+                            <p class="font-extrabold">Nenhuma alteração de processo registrada</p>
+                            <p class="text-xs mt-1" style="color:var(--muted)">Esta task segue o fluxo original desde sua criação.</p>
+                        </div>`}
+                </section>
+
+                <!-- Tab: doubts (Chat SEM botão de encaminhar para FAQ) -->
+                <section id="tab-doubts" class="detail-tab hidden space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <button class="btn-primary text-[13px]" onclick="openDoubtModal('${t.id}')"><i data-lucide="help-circle" class="w-4 h-4"></i> Abrir nova dúvida</button>
+                        <span class="text-xs font-semibold" style="color:var(--muted)">Você pode anexar prints, arquivos ou links nas mensagens</span>
+                    </div>
+                    ${doubts.length ? doubts.map(d => renderDoubtThread(t, d)).join('') : `
+                        <div class="card p-10 text-center">
+                            <i data-lucide="messages-square" class="w-8 h-8 mx-auto mb-3" style="color:var(--muted)"></i>
+                            <p class="font-extrabold">Nenhuma dúvida aberta nesta task</p>
+                            <p class="text-[13px] mt-1" style="color:var(--muted)">Use o botão "Abrir nova dúvida" para perguntar e anexar evidências.</p>
+                        </div>`}
+                </section>
+
+                <!-- Tab: FAQ (Alimentada exclusivamente pela Gestão, com suporte a Imagem/Arquivo/Link) -->
+                <section id="tab-faq" class="detail-tab hidden space-y-4">
+                    ${isMgmt ? `
+                    <div class="card p-5" style="background:#faf9f5">
+                        <div class="flex items-center gap-2 font-extrabold text-sm mb-3"><i data-lucide="plus-circle" class="w-4 h-4" style="color:var(--amber)"></i> Adicionar à Dúvidas Frequentes (Gestão)</div>
+                        <input id="faqNewQ" class="field-input mb-2.5" placeholder="Pergunta frequente sobre esta task...">
+                        <textarea id="faqNewA" class="field-textarea" rows="2" placeholder="Resposta oficial / detalhe de como fazer corretamente..."></textarea>
+                        
+                        <div class="flex flex-wrap items-center gap-2 mt-3">
+                            <label class="btn-ghost text-xs cursor-pointer">
+                                <i data-lucide="image" class="w-4 h-4" style="color:var(--amber)"></i> Imagem
+                                <input type="file" accept="image/*" class="hidden" onchange="handleAttachmentUpload(event, 'faqForm', 'image')">
+                            </label>
+                            <label class="btn-ghost text-xs cursor-pointer">
+                                <i data-lucide="file-up" class="w-4 h-4" style="color:var(--blue)"></i> Arquivo
+                                <input type="file" class="hidden" onchange="handleAttachmentUpload(event, 'faqForm', 'file')">
+                            </label>
+                            <button type="button" class="btn-ghost text-xs" onclick="promptLinkAttachment('faqForm')">
+                                <i data-lucide="link" class="w-4 h-4" style="color:var(--green)"></i> Link do Material
+                            </button>
+                            <button class="btn-primary ml-auto text-[13px]" onclick="addFaq('${t.id}')"><i data-lucide="check" class="w-4 h-4"></i> Publicar na FAQ</button>
+                        </div>
+                        <div id="faqAttachmentsPreview" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>` : ''}
+
+                    ${faq.length ? faq.map((f, i) => `
+                        <div class="card p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-3 flex-1">
+                                    <i data-lucide="help-circle" class="w-4 h-4 mt-1 flex-shrink-0" style="color:var(--amber)"></i>
+                                    <div class="flex-1">
+                                        <p class="font-extrabold text-[14px] leading-[150%]">${esc(f.q)}</p>
+                                        <p class="mt-2 text-[13px] leading-[160%]" style="color:var(--muted)">${esc(f.a)}</p>
+                                        ${renderAttachmentsBlock(f.attachments)}
+                                    </div>
+                                </div>
+                                ${isMgmt ? `<button class="btn-icon flex-shrink-0" onclick="removeFaq('${t.id}',${i})" title="Remover da FAQ"><i data-lucide="trash-2" class="w-4 h-4" style="color:var(--red)"></i></button>` : ''}
+                            </div>
+                        </div>`).join('') : `
+                        <div class="card p-10 text-center">
+                            <i data-lucide="book-open" class="w-8 h-8 mx-auto mb-3" style="color:var(--muted)"></i>
+                            <p class="font-extrabold">Nenhuma dúvida frequente publicada</p>
+                            <p class="text-[13px] mt-1" style="color:var(--muted)">A gestão pode publicar perguntas frequentes com prints e links de apoio aqui.</p>
+                        </div>`}
+                </section>
+
+                <!-- Tab: feedback -->
+                <section id="tab-feedback" class="detail-tab hidden">
+                    ${fb ? `
+                    <div class="card p-6">
+                        <div class="flex items-center gap-2 font-extrabold text-sm"><i data-lucide="message-square-quote" class="w-4 h-4" style="color:var(--amber)"></i> Retrospectiva da Task</div>
+                        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4" style="background:var(--green-bg);border-radius:12px">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wide" style="color:var(--green)">Métrica alcançada</div>
+                                <div class="text-2xl font-extrabold mt-1" style="color:var(--green)">${esc(fb.score)}</div>
+                                <div class="text-[12px] font-semibold mt-1" style="color:var(--green)">de qualidade na auditoria</div>
+                            </div>
+                            <div class="p-4" style="background:var(--green-bg);border-radius:12px">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wide mb-1" style="color:var(--green)">Pontos positivos</div>
+                                <div class="text-[13px] font-medium leading-[150%]" style="color:#1a4d28">${esc(fb.positives)}</div>
+                            </div>
+                            <div class="p-4" style="background:var(--red-bg);border-radius:12px">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wide mb-1" style="color:var(--red)">Pontos de atenção</div>
+                                <div class="text-[13px] font-medium leading-[150%]" style="color:#7a201a">${esc(fb.attention)}</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4" style="background:var(--primary-soft);border:1px solid #F0E3A8;border-radius:12px">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wide mb-1" style="color:var(--amber)">Plano de ação</div>
+                            <div class="text-[13px] font-semibold leading-[150%]" style="color:#7a5300">${esc(fb.action)}</div>
+                        </div>
+                    </div>` : `
+                    <div class="card p-10 text-center">
+                        <i data-lucide="hourglass" class="w-8 h-8 mx-auto mb-3" style="color:var(--muted)"></i>
+                        <p class="font-extrabold">Retrospectiva ainda não publicada</p>
+                        <p class="text-[13px] mt-1" style="color:var(--muted)">A gestão preencherá este box após o encerramento da task.</p>
+                    </div>`}
+                </section>
+
+                <!-- Banner Fixo de Rodapé: "Ainda com dúvida ? link do material" -->
+                <div class="mt-6 p-4 rounded-2xl border flex items-center justify-between gap-4 flex-wrap" style="background:var(--primary-soft);border-color:#F0E3A8">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--primary)">
+                            <i data-lucide="book-open-check" class="w-5 h-5" style="color:var(--ink)"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm" style="color:var(--ink)">Ainda com dúvida ? link do material</div>
+                            <div class="text-xs font-medium" style="color:#7a5300">
+                                ${t.materialLink ? 'Consulte o documento oficial completo desta task ou abra uma dúvida no chat.' : 'Nenhum link oficial cadastrado pela gestão para esta task ainda.'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${t.materialLink ? `
+                            <a href="${esc(sanitizeUrl(t.materialLink))}" target="_blank" rel="noopener noreferrer" class="btn-primary text-xs">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Acessar Link do Material
+                            </a>
+                        ` : ''}
+                        <button class="btn-ghost text-xs" onclick="switchDetailTab('doubts')">
+                            <i data-lucide="message-square" class="w-4 h-4"></i> Ir para Chat
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+            openModal('detailModal');
+            switchDetailTab(currentDetailTab);
+            refreshIcons();
+        }
+
+        function renderDoubtThread(t, d) {
+            const isMgmt = currentView === 'mgmt';
+            return `
+            <div class="card p-5">
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge" style="background:var(--primary-soft);color:var(--amber)"><i data-lucide="help-circle" class="w-3 h-3"></i> Dúvida</span>
+                        <span class="text-[12px] font-bold" style="color:var(--muted)">${esc(d.author)} · ${esc(d.date)}</span>
+                    </div>
+                    ${d.resolved
+                        ? '<span class="badge" style="background:var(--green-bg);color:var(--green)"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Respondida</span>'
+                        : '<span class="badge" style="background:var(--amber-bg);color:var(--amber)">Em aberto</span>'}
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex">
+                        <div class="bubble q">
+                            <div class="bubble-author">${esc(d.author)}</div>
+                            <div>${esc(d.text)}</div>
+                            ${renderAttachmentsBlock(d.attachments)}
+                        </div>
+                    </div>
+                    ${(d.replies || []).map(r => {
+                        const isMgmtMsg = (r.author || '').toLowerCase().includes('gestão');
+                        return `
+                        <div class="flex">
+                            <div class="bubble ${isMgmtMsg ? 'mgmt-reply' : 'reply'}">
+                                <div class="bubble-author">${esc(r.author)} · ${esc(r.date)}</div>
+                                <div>${esc(r.text)}</div>
+                                ${renderAttachmentsBlock(r.attachments)}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+
+                ${!d.resolved ? `
+                <div class="mt-4 pt-3 border-t space-y-2" style="border-color:var(--border)">
+                    <div class="flex gap-2">
+                        <input id="reply-${d.id}" class="field-input" placeholder="${isMgmt ? 'Responder como gestão...' : 'Compartilhar sua experiência...'}" onkeydown="if(event.key==='Enter')replyDoubt('${t.id}','${d.id}')">
+                        <button class="btn-primary flex-shrink-0" onclick="replyDoubt('${t.id}','${d.id}')"><i data-lucide="send" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <label class="btn-ghost text-[11px] py-1 px-2.5 cursor-pointer">
+                                <i data-lucide="image" class="w-3.5 h-3.5" style="color:var(--amber)"></i> Imagem
+                                <input type="file" accept="image/*" class="hidden" onchange="handleAttachmentUpload(event, 'reply:${d.id}', 'image')">
+                            </label>
+                            <label class="btn-ghost text-[11px] py-1 px-2.5 cursor-pointer">
+                                <i data-lucide="file-up" class="w-3.5 h-3.5" style="color:var(--blue)"></i> Arquivo
+                                <input type="file" class="hidden" onchange="handleAttachmentUpload(event, 'reply:${d.id}', 'file')">
+                            </label>
+                            <button type="button" class="btn-ghost text-[11px] py-1 px-2.5" onclick="promptLinkAttachment('reply:${d.id}')">
+                                <i data-lucide="link" class="w-3.5 h-3.5" style="color:var(--green)"></i> Link
+                            </button>
+                        </div>
+
+                        ${isMgmt ? `
+                        <button class="btn-ghost text-[12px] py-1.5 px-3" onclick="closeDoubtOnly('${t.id}','${d.id}')">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5" style="color:var(--green)"></i> Marcar como Respondida
+                        </button>` : ''}
+                    </div>
+                    <div id="replyPreview-${d.id}" class="flex flex-wrap gap-2"></div>
+                </div>` : ''}
+            </div>`;
+        }
+
+        function switchDetailTab(name) {
+            currentDetailTab = name;
+            document.querySelectorAll('.detail-tab').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById('tab-' + name);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('#detailTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        }
+
+        function toggleStep(i) {
+            detailChecked[i] = !detailChecked[i];
+            const card = document.getElementById('stepNum-' + i)?.closest('.step-card');
+            if (!card) return;
+            card.classList.toggle('done', detailChecked[i]);
+            document.getElementById('stepIcon-' + i).innerHTML = detailChecked[i] ? '<i data-lucide="check-circle-2" class="w-5 h-5" style="color:#B06000"></i>' : '';
+            const done = detailChecked.filter(Boolean).length;
+            const total = detailChecked.length;
+            const pct = Math.round(done / total * 100);
+            document.getElementById('progressLabel').textContent = `${done} de ${total} passos concluídos`;
+            document.getElementById('progressPct').textContent = pct + '%';
+            document.getElementById('progressFill').style.width = pct + '%';
+            if (done === total) showToast('Task concluída — excelente trabalho!');
+            refreshIcons();
+        }
+
+        /* ==================== DOUBTS (SEM ENCAMINHAR PARA FAQ) ==================== */
+        function openDoubtModal(taskId) {
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            doubtForTaskId = taskId;
+            document.getElementById('doubtTaskName').textContent = t.title;
+            document.getElementById('doubtText').value = '';
+            draftDoubtAttachments = [];
+            renderAttachmentPreview('doubtModal');
+            openModal('doubtModal');
+        }
+
+        function submitDoubt() {
+            const text = document.getElementById('doubtText').value.trim();
+            if (!text && !draftDoubtAttachments.length) {
+                showToast('Escreva sua dúvida ou anexe uma imagem/arquivo antes de enviar');
+                return;
+            }
+            const t = tasks.find(x => x.id === doubtForTaskId);
+            if (!t) return;
+            t.doubts = t.doubts || [];
+            t.doubts.unshift({
+                id: 'd' + Date.now(),
+                author: currentView === 'mgmt' ? 'Gestão' : 'Van · Analista',
+                date: nowLabel(),
+                text: text || '(Anexo enviado)',
+                attachments: JSON.parse(JSON.stringify(draftDoubtAttachments)),
+                replies: [],
+                resolved: false
+            });
+            draftDoubtAttachments = [];
+            safePersist();
+            closeModal('doubtModal');
+            renderTasks();
+            if (currentTaskId === t.id) openDetail(t.id, 'doubts');
+            showToast('Dúvida enviada para o chat da task');
+        }
+
+        function replyDoubt(taskId, doubtId) {
+            const input = document.getElementById('reply-' + doubtId);
+            const text = input?.value.trim();
+            const atts = draftReplyAttachments[doubtId] || [];
+
+            if (!text && !atts.length) {
+                showToast('Escreva uma resposta ou adicione um anexo');
+                return;
+            }
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            const d = (t.doubts || []).find(x => x.id === doubtId);
+            if (!d) return;
+
+            d.replies.push({
+                author: currentView === 'mgmt' ? 'Gestão' : 'Van · Analista',
+                date: nowLabel(),
+                text: text || '(Material anexado)',
+                attachments: JSON.parse(JSON.stringify(atts))
+            });
+            draftReplyAttachments[doubtId] = [];
+            safePersist();
+            openDetail(taskId, 'doubts');
+            showToast('Resposta publicada no chat');
+        }
+
+        // Apenas encerra a thread da dúvida sem enviar para a aba Dúvidas Frequentes
+        function closeDoubtOnly(taskId, doubtId) {
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            const d = (t.doubts || []).find(x => x.id === doubtId);
+            if (!d) return;
+            if (!(d.replies || []).length) {
+                showToast('Responda a dúvida antes de encerrá-la');
+                return;
+            }
+            d.resolved = true;
+            safePersist();
+            renderTasks();
+            openDetail(taskId, 'doubts');
+            showToast('Dúvida marcada como respondida');
+        }
+
+        /* ==================== FAQ (EXCLUSIVO DA ABA FAQ) ==================== */
+        function addFaq(taskId) {
+            const q = document.getElementById('faqNewQ').value.trim();
+            const a = document.getElementById('faqNewA').value.trim();
+            if (!q || !a) {
+                showToast('Preencha a pergunta e a resposta');
+                return;
+            }
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            t.faq = t.faq || [];
+            t.faq.unshift({
+                q,
+                a,
+                attachments: JSON.parse(JSON.stringify(draftFaqAttachments))
+            });
+            draftFaqAttachments = [];
+            safePersist();
+            openDetail(taskId, 'faq');
+            showToast('Pergunta publicada nas Dúvidas Frequentes');
+        }
+
+        function removeFaq(taskId, index) {
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            t.faq.splice(index, 1);
+            safePersist();
+            openDetail(taskId, 'faq');
+            showToast('Pergunta removida da FAQ');
+        }
+
+        /* ==================== CURSOR GLOW ==================== */
+        document.addEventListener('mousemove', e => {
+            const g = document.getElementById('cursorGlow');
+            if (g) {
+                g.style.left = e.clientX + 'px';
+                g.style.top = e.clientY + 'px';
+            }
+        });
+
+        /* ==================== INIT ==================== */
+        loadAllData();
+        updateSidebarMonthlyMetric();
+        updateUnreadAnnouncementBadges();
+        renderTasks();
+        refreshIcons();
+        setTimeout(checkAndShowUnreadPopup, 400);
+    </script>
+</body>
+
+</html>
